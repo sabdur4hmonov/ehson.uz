@@ -112,7 +112,7 @@ flutter run --dart-define=API_URL=http://10.0.2.2:3001 --dart-define=MOCK_MYID=t
 - [x] Ramazon mode: fasting tracker, saharlik/iftorlik countdown, taroveh + last-10-nights reminders, one-tap fitr sadaqa (yearly amount configurable).
 - [x] Qazo namoz counter, private streaks.
 - [x] Android home-screen widget (next prayer).
-- [ ] Recurring monthly donation to "most urgent"; group (family/team) donations.
+- [x] Recurring monthly donation to "most urgent"; group (family/team) donations.
 
 ### M12 — Namoz intizomi rejimi (opt-in, private)
 - [ ] Full-screen prayer-time reminder; optional blocking of chosen apps until "o'qidim". Research current Google Play policy (overlay/Accessibility/UsageStats) and implement only a compliant approach; document in STATUS.

@@ -9,6 +9,7 @@ import request from 'supertest';
 import { AppModule } from './app';
 import { CampaignService } from './campaigns';
 import { Clock, Database } from './core';
+import { DonationPlans } from './donation-plans';
 import { configure } from './main';
 import { Khatms } from './khatms';
 import { Storage } from './storage';
@@ -253,6 +254,67 @@ const fakeId = randomUUID();
       }
     }
   });
+
+  it('routes a monthly mock donation once to the highest priority campaign and keeps group totals private', async () => {
+    const payer = await auth(['DONOR']);
+    const member = await auth(['DONOR']);
+    const outsider = await auth(['DONOR']);
+    const beneficiary = await auth(['BENEFICIARY']);
+    const api = request(app.getHttpServer());
+    const previous = clock;
+    clock = new Date('2027-01-31T12:00:00Z');
+    try {
+      const fund = await fixtureFund();
+      const max = await db.campaign.aggregate({ _max: { priority: true } });
+      const priority = (max._max.priority ?? 0) + 10;
+      const campaignData = {
+        fundId: fund.id, beneficiaryId: beneficiary.id, title: 'Fixture group campaign', purpose: 'Fixture purpose',
+        region: 'Test', category: 'FOOD' as const, riskLevel: 'OTHER' as const, targetTiyin: 3000000n,
+        deadline: new Date('2027-05-01T00:00:00Z'), state: 'COLLECTING' as const, zakatEligible: true,
+      };
+      const main = await db.campaign.create({ data: { ...campaignData, priority } });
+      await db.campaign.create({ data: { ...campaignData, priority: priority - 1 } });
+      await api.get('/donation-plans/me').expect(401);
+      const enroll = () => api.post('/donation-plans/me').set('Authorization', payer.header).send({ amountTiyin: '123456' });
+      const enrolled = await enroll().expect(201);
+      expect(enrolled.body.nextDueAt).toBe('2027-02-27T19:00:00.000Z');
+      await enroll().expect(201, enrolled.body);
+      await app.get(DonationPlans).runDue();
+      expect(await db.donation.count({ where: { planId: payer.id } })).toBe(0);
+      clock = new Date(enrolled.body.nextDueAt);
+      await Promise.all([app.get(DonationPlans).runDue(), app.get(DonationPlans).runDue()]);
+      const payments = await db.donation.findMany({ where: { planId: payer.id } });
+      expect(payments).toHaveLength(1);
+      expect(payments[0]).toMatchObject({ amountTiyin: 123456n, campaignId: main.id, status: 'PAID', type: 'SADAQA', anonymous: true });
+      const plan = await api.get('/donation-plans/me').set('Authorization', payer.header).expect(200);
+      expect(plan.body.plan.nextDueAt).toBe('2027-03-30T19:00:00.000Z');
+      await api.post('/donation-plans/cancel').set('Authorization', payer.header).expect(201, { active: false });
+      clock = new Date(plan.body.plan.nextDueAt);
+      await app.get(DonationPlans).runDue();
+      expect(await db.donation.count({ where: { planId: payer.id } })).toBe(1);
+
+      const group = await api.post('/donation-groups').set('Authorization', payer.header)
+        .send({ campaignId: main.id, name: 'Fixture family', kind: 'FAMILY' }).expect(201);
+      const path = '/donation-groups/' + group.body.id;
+      await api.get(path).set('Authorization', outsider.header).expect(404);
+      const gift = (header: string, type = 'ZAKAT') => api.post(path + '/donations').set('Authorization', header)
+        .send({ type, amountTiyin: '102345' });
+      await gift(outsider.header).expect(404);
+      await api.post('/donation-groups/join').set('Authorization', member.header).send({ code: group.body.inviteCode }).expect(201);
+      const detail = await api.get(path).set('Authorization', member.header).expect(200);
+      expect(detail.body).not.toHaveProperty('inviteCode');
+      expect(detail.body).not.toHaveProperty('ownerId');
+      const payment = await gift(member.header).expect(201);
+      const checkout = new URL(payment.body.paymentUrl);
+      await api.post('/donations/webhook/mock').send({ providerTxId: payment.body.id, token: checkout.searchParams.get('token') }).expect(201);
+      const summary = await api.get(path).set('Authorization', member.header).expect(200);
+      expect(summary.body).toMatchObject({ paidTiyin: '102345', zakatTiyin: '102345' });
+      expect(summary.body).not.toHaveProperty('donor');
+      expect(await db.donation.findUniqueOrThrow({ where: { id: payment.body.id } })).toMatchObject({ anonymous: true, status: 'PAID' });
+    } finally {
+      clock = previous;
+    }
+  }, 60_000);
 
   it('accepts GPS evidence from an assigned MyID volunteer and credits hours after independent approval', async () => {
     const applicant = await auth(['BENEFICIARY']);

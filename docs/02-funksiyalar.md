@@ -74,6 +74,7 @@ Qo'shimcha qoidalar:
 - **Kech tasdiqlangan ehson:** yig‘im yopilgan bo‘lsa, to‘lov taqsimlanmagan holda qayd qilinadi. Ikki mustaqil administrator uni qaytaradi yoki shu fondning faol e’loniga ajratadi. Zakot bo‘yicha cheklov saqlanadi.
 - **Doimiy ehson:** har oy avtomatik X so'm "eng shoshilinch e'longa"
 - **Jamoaviy ehson:** oila, ish jamoasi yoki do'stlar guruhi birga yig'adi
+- Oylik sadaqa mahalliy sinov rejimida bir oyda bir marta eng ustuvor ochiq e’longa hisoblanadi. Taklif bilan kiriladigan oila va jamoa guruhlari tasdiqlangan ehsonlarni jamlaydi va zakotni alohida ko‘rsatadi.
 - **Ehson tarixi** va yillik hisobot (zakot qanchaga berildi)
 
 ### A5. Shaffoflik paneli 🟡

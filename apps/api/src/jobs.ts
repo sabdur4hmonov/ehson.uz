@@ -8,6 +8,7 @@ import {
 import { Queue, Worker } from 'bullmq';
 import { CampaignService, CampaignsModule } from './campaigns';
 import { Database } from './core';
+import { DonationPlans, DonationPlansModule } from './donation-plans';
 import { Khatms, KhatmsModule } from './khatms';
 
 function redisOptions() {
@@ -32,6 +33,7 @@ class CampaignJobs implements OnApplicationBootstrap, OnApplicationShutdown {
     private readonly db: Database,
     private readonly campaigns: CampaignService,
     private readonly khatms: Khatms,
+    private readonly plans: DonationPlans,
   ) {}
 
   async onApplicationBootstrap() {
@@ -40,9 +42,13 @@ class CampaignJobs implements OnApplicationBootstrap, OnApplicationShutdown {
     this.queue = new Queue('campaigns', { connection });
     this.worker = new Worker(
       'campaigns',
-      (job) => job.name === 'release-khatm-parts'
-        ? this.khatms.releaseOverdue()
-        : this.run(job.name === 'priority'),
+      (job) => {
+        switch (job.name) {
+          case 'release-khatm-parts': return this.khatms.releaseOverdue();
+          case 'monthly-donations': return this.plans.runDue();
+          default: return this.run(job.name === 'priority');
+        }
+      },
       { connection },
     );
     this.queue.on('error', () =>
@@ -74,6 +80,11 @@ class CampaignJobs implements OnApplicationBootstrap, OnApplicationShutdown {
       'khatm-release',
       { every: 60_000 },
       { name: 'release-khatm-parts', opts },
+    );
+    await this.queue.upsertJobScheduler(
+      'monthly-donations',
+      { every: 15 * 60_000 },
+      { name: 'monthly-donations', opts },
     );
   }
 
@@ -111,5 +122,5 @@ class CampaignJobs implements OnApplicationBootstrap, OnApplicationShutdown {
   }
 }
 
-@Module({ imports: [CampaignsModule, KhatmsModule], providers: [CampaignJobs] })
+@Module({ imports: [CampaignsModule, KhatmsModule, DonationPlansModule], providers: [CampaignJobs] })
 export class JobsModule {}

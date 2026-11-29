@@ -8,6 +8,7 @@ import {
   Header,
   Injectable,
   Module,
+  NotFoundException,
   Param,
   ParseUUIDPipe,
   Post,
@@ -64,6 +65,11 @@ export class MockPaymentProvider implements PaymentProvider {
       throw new UnauthorizedException('PAYMENT_AUTH_REQUIRED');
     }
   }
+
+  chargeScheduled({ fundAccount }: PaymentInput) {
+    devOnly();
+    if (!/^\d{20}$/.test(fundAccount)) throw new ConflictException('FUND_ACCOUNT_INVALID');
+  }
 }
 
 abstract class UnavailableProvider implements PaymentProvider {
@@ -119,7 +125,7 @@ export class DonationsService {
   constructor(
     private readonly db: Database,
     private readonly clock: Clock,
-    mock: MockPaymentProvider,
+    private readonly mock: MockPaymentProvider,
     private readonly campaigns: CampaignService,
   ) {
     this.providers = {
@@ -130,11 +136,14 @@ export class DonationsService {
     };
   }
 
-  async create(dto: DonationDto, actor?: Actor) {
+  async create(dto: DonationDto, actor?: Actor, groupId?: string) {
     const provider = dto.provider ?? 'mock';
     const id = randomUUID();
     const amountTiyin = BigInt(dto.amountTiyin);
     const fundAccount = await this.db.atomic(async (tx) => {
+      if (groupId && (!actor || !(await tx.donationGroupMember.count({
+        where: { groupId, userId: actor.id, group: { campaignId: dto.campaignId } },
+      })))) throw new NotFoundException('DONATION_GROUP_NOT_FOUND');
       const campaign = await tx.campaign.findUniqueOrThrow({
         where: { id: dto.campaignId },
         include: { fund: true },
@@ -151,6 +160,7 @@ export class DonationsService {
           id,
           amountTiyin,
           campaignId: campaign.id,
+          groupId,
           donorId: actor?.id,
           type: dto.type,
           anonymous: result.anonymous,
@@ -167,6 +177,23 @@ export class DonationsService {
       select: { status: true },
     });
     return { id, paymentUrl: setup.paymentUrl, status: donation.status };
+  }
+
+  async applyScheduledMockCharge(
+    tx: Prisma.TransactionClient,
+    campaign: Campaign & { fund: { bankAccount: string } },
+    plan: { userId: string; amountTiyin: bigint },
+    billingMonth: string,
+    now: Date,
+  ) {
+    const id = randomUUID();
+    this.mock.chargeScheduled({ id, amountTiyin: plan.amountTiyin, fundAccount: campaign.fund.bankAccount });
+    const donation = await tx.donation.create({ data: {
+      id, amountTiyin: plan.amountTiyin, campaignId: campaign.id, donorId: plan.userId,
+      planId: plan.userId, billingMonth, anonymous: true, provider: 'mock', providerTxId: id, type: 'SADAQA',
+    } });
+    await this.allocate(tx, campaign, donation, now);
+    await audit(tx, 'URGENT_DONATION_MOCK_PAID', donation.id, plan.userId, { billingMonth, campaignId: campaign.id });
   }
 
   async callback(provider: ProviderName, { providerTxId, token }: CallbackDto) {

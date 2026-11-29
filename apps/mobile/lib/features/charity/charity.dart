@@ -81,6 +81,11 @@ class _CharityPageState extends ConsumerState<CharityPage> {
             title: Text(copy['sponsorship']),
             onTap: () => context.push('/sponsorship'),
           ),
+          ListTile(
+            leading: const Icon(Icons.groups_outlined),
+            title: Text(copy['givingOptions']),
+            onTap: () => context.push('/giving'),
+          ),
           DropdownButtonFormField<String>(
             initialValue: category,
             decoration: InputDecoration(labelText: copy['category']),
@@ -342,9 +347,10 @@ class CampaignPage extends ConsumerWidget {
 }
 
 class DonatePage extends ConsumerStatefulWidget {
-  const DonatePage(this.id, {this.fitrAmount, super.key});
+  const DonatePage(this.id, {this.fitrAmount, this.groupId, super.key});
   final String id;
   final String? fitrAmount;
+  final String? groupId;
 
   @override
   ConsumerState<DonatePage> createState() => _DonatePageState();
@@ -385,12 +391,17 @@ class _DonatePageState extends ConsumerState<DonatePage> {
       final tiyin = somToTiyin(amount.text);
       if (tiyin < BigInt.from(100000)) throw const FormatException();
       final api = ref.read(apiProvider);
-      final response = await api.post('/donations', {
-        'campaignId': widget.id,
-        'type': type,
-        'anonymous': anonymous,
-        'amountTiyin': '$tiyin',
-      }, withSession: true);
+      final groupId = widget.groupId;
+      final response = await api.post(
+        groupId == null ? '/donations' : '/donation-groups/$groupId/donations',
+        {
+          if (groupId == null) 'campaignId': widget.id,
+          'type': type,
+          'anonymous': anonymous,
+          'amountTiyin': '$tiyin',
+        },
+        withSession: true,
+      );
       final url = api.paymentUri(response['paymentUrl'] as String, copy.tag);
       if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
         throw StateError('launch');

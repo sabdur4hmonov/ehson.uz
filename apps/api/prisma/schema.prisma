@@ -123,6 +123,9 @@ model User {
   sponsorships Sponsorship[]
   volunteer VolunteerProfile?
   organizedHashars HasharEvent[]
+  donationPlan DonationPlan?
+  ownedDonationGroups DonationGroup[]
+  donationGroupMemberships DonationGroupMember[]
 }
 
 model Fund {
@@ -313,6 +316,7 @@ model Campaign {
   reports Report[]
   telegramPublications TelegramPublication[]
   fieldVisits FieldVisit[]
+  donationGroups DonationGroup[]
   @@index([state, deadline])
   @@index([announcedAt])
 }
@@ -544,10 +548,57 @@ model Donation {
   paymentUrl String?
   status DonationStatus @default(PENDING)
   resolution DonationResolution?
+  groupId String?
+  group DonationGroup? @relation(fields: [groupId], references: [id])
+  planId String?
+  plan DonationPlan? @relation(fields: [planId], references: [userId], onDelete: Restrict)
+  billingMonth String?
   createdAt DateTime @default(now())
   @@unique([provider, providerTxId])
+  @@unique([planId, billingMonth])
   @@index([campaignId, status])
+  @@index([groupId, status])
   @@index([status, createdAt])
+}
+
+model DonationPlan {
+  userId String @id
+  user User @relation(fields: [userId], references: [id])
+  amountTiyin BigInt
+  billingDay Int
+  active Boolean @default(true)
+  nextDueAt DateTime
+  donations Donation[]
+  @@index([active, nextDueAt])
+}
+
+enum DonationGroupKind {
+  FAMILY
+  TEAM
+}
+
+model DonationGroup {
+  id String @id @default(uuid())
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id])
+  campaignId String
+  campaign Campaign @relation(fields: [campaignId], references: [id])
+  name String
+  kind DonationGroupKind
+  inviteCode String @unique
+  createdAt DateTime @default(now())
+  members DonationGroupMember[]
+  donations Donation[]
+}
+
+model DonationGroupMember {
+  groupId String
+  group DonationGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  joinedAt DateTime @default(now())
+  @@id([groupId, userId])
+  @@index([userId])
 }
 
 model DonationResolution {

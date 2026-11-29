@@ -10,6 +10,7 @@ import 'core/reminders.dart';
 import 'core/store.dart';
 import 'features/charity/application_page.dart';
 import 'features/charity/charity.dart';
+import 'features/charity/giving_options_page.dart';
 import 'features/dhikr/dhikr.dart';
 import 'features/hashar/hashar_page.dart';
 import 'features/khatm/khatm_page.dart';
@@ -51,6 +52,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/hashar', builder: (_, _) => const HasharPage()),
       GoRoute(path: '/ramadan', builder: (_, _) => const RamadanPage()),
       GoRoute(path: '/qazo', builder: (_, _) => const QazoPage()),
+      GoRoute(path: '/giving', builder: (_, _) => const GivingOptionsPage()),
+      GoRoute(
+        path: '/giving/:id',
+        builder: (_, state) => GivingGroupPage(state.pathParameters['id']!),
+      ),
       GoRoute(path: '/xatm', builder: (_, _) => const KhatmPage()),
       GoRoute(path: '/xatm/create', builder: (_, _) => const CreateKhatmPage()),
       GoRoute(
@@ -69,6 +75,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (_, state) => DonatePage(
               state.pathParameters['id']!,
               fitrAmount: state.uri.queryParameters['fitr'],
+              groupId: state.uri.queryParameters['group'],
             ),
           ),
         ],

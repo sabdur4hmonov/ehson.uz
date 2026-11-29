@@ -5,6 +5,8 @@ import { AdministrationModule } from './administration';
 import { AuthGuard, AuthModule } from './auth';
 import { CampaignsModule } from './campaigns';
 import { CoreModule } from './core';
+import { DonationGroupsModule } from './donation-groups';
+import { DonationPlansModule } from './donation-plans';
 import { DonationsModule } from './donations';
 import { HasharModule } from './hashar';
 import { JobsModule } from './jobs';
@@ -32,6 +34,8 @@ import { ZakatModule } from './zakat';
     VerificationModule,
     VolunteersModule,
     DonationsModule,
+    DonationGroupsModule,
+    DonationPlansModule,
     HasharModule,
     TelegramModule,
     PayoutsModule,

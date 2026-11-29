@@ -117,6 +117,10 @@ Mobil «Namoz» bo‘limidagi Ramazon sahifasi saqlangan taqvim bilan oflayn ish
 
 Android bosh ekranidagi «Keyingi namoz» vidjeti tanlangan shahar va keyingi namoz vaqtini ko‘rsatadi. Ilova ochilganda yoki shahar tanlovi o‘zgarganda vidjet uchun keyingi sakkiz kunlik ma’lumot tayyorlanadi.
 
+## Oylik va jamoaviy ehson
+
+Mobil «Ehson» bo‘limida oylik sinov sadaqasi sozlanadi yoki to‘xtatiladi. Har safar navbatdagi to‘lov paytida ustuvorligi eng yuqori bo‘lgan ochiq e’lon tanlanadi. Oila yoki jamoa guruhi bitta fond e’loniga bog‘lanadi. Ishtirokchilar taklif kodi bilan qo‘shiladi va guruh sahifasi tasdiqlangan jami hamda zakot miqdorini ko‘rsatadi.
+
 ## Tekshiruv
 
 ```powershell
