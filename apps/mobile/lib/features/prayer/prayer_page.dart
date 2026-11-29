@@ -71,6 +71,11 @@ class PrayerPage extends ConsumerWidget {
           title: Text(copy['ramadan']),
           onTap: () => context.push('/ramadan'),
         ),
+        ListTile(
+          leading: const Icon(Icons.fact_check_outlined),
+          title: Text(copy['qazo']),
+          onTap: () => context.push('/qazo'),
+        ),
       ],
     );
   }

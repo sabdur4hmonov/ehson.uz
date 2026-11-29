@@ -185,6 +185,24 @@ void main() {
     expect(fixture.get('city'), 'Samarkand');
   });
 
+  testWidgets(
+    'Qazo counts update in device storage without a network request',
+    (tester) async {
+      await launch(tester, request: resolveFeed);
+      await tester.tap(
+        find.widgetWithText(NavigationDestination, copy['prayer']),
+      );
+      await tester.pumpAndSettle();
+      final entry = find.text(copy['qazo']);
+      await tester.ensureVisible(entry);
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip("${copy['fajr']} · ${copy['qazoAdd']}"));
+      await tester.pumpAndSettle();
+      expect((fixture.get('worship-ledger') as Map)['missed'], {'fajr': 1});
+    },
+  );
+
   testWidgets('charity tab sends applied region and urgency filters', (
     tester,
   ) async {

@@ -16,6 +16,7 @@ import 'features/khatm/khatm_page.dart';
 import 'features/mosques/mosques.dart';
 import 'features/prayer/prayer_page.dart';
 import 'features/prayer/prayer_config.dart';
+import 'features/qazo/qazo_page.dart';
 import 'features/ramadan/ramadan_page.dart';
 import 'features/settings/settings_page.dart';
 import 'features/sponsorship/sponsorship_page.dart';
@@ -48,6 +49,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/volunteers', builder: (_, _) => const VolunteerPage()),
       GoRoute(path: '/hashar', builder: (_, _) => const HasharPage()),
       GoRoute(path: '/ramadan', builder: (_, _) => const RamadanPage()),
+      GoRoute(path: '/qazo', builder: (_, _) => const QazoPage()),
       GoRoute(path: '/xatm', builder: (_, _) => const KhatmPage()),
       GoRoute(path: '/xatm/create', builder: (_, _) => const CreateKhatmPage()),
       GoRoute(

@@ -113,6 +113,8 @@ API sozlamasida tasdiqlangan birinchi ro‘za sanasini `RAMADAN_START_ON` (`YYYY
 
 Mobil «Namoz» bo‘limidagi Ramazon sahifasi saqlangan taqvim bilan oflayn ishlaydi. Saharlik va iftor hisobida tanlangan shahar namoz vaqtlari ishlatiladi. Ro‘za belgilari qurilmada saqlanadi. Fitr tugmasi to‘lov shaklini belgilangan miqdor bilan ochadi.
 
+«Namoz» bo‘limidagi qazo hisobida har namoz uchun qoldiq va kundalik belgilash bor. Ketma-ketlik barcha besh namoz belgilangan kunlardan hisoblanadi. Qaydlar ilovaning mahalliy xotirasida saqlanadi.
+
 ## Tekshiruv
 
 ```powershell

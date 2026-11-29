@@ -14,7 +14,7 @@
 | M8 | Jamoaviy xatm API, veb va mobil ekranlari hamda botdagi `/xatm` buyrug‘i |
 | M9 | Yetim homiyligi, vasiy roziligi va profil tekshiruvi, oylik sinov obunasi, fond orqali so‘rovlar va choraklik hisobot, universitet kontrakti va universitetga to‘lov qoidasi |
 | M10 | MyID bilan ko‘ngilli profili, mobil hisobotlar, GPS va server vaqti, to‘rtinchi bosqichga administrator tasdig‘i, xizmat daqiqalari va reyting. Hashar ro‘yxati va xaritasi, moderatsiya hamda shaxsiy PDF sertifikat. |
-| M11 | Ramazon taqvimi, saharlik va iftor hisoblagichi, mahalliy ro‘za hisobi, taroveh va oxirgi o‘n tun eslatmalari, fitr miqdori sozlamasi. Keyingi bandlar davom etadi. |
+| M11 | Ramazon taqvimi, saharlik va iftor hisoblagichi, mahalliy ro‘za hisobi, taroveh va oxirgi o‘n tun eslatmalari, fitr miqdori sozlamasi, qazo va namoz ketma-ketligi. Keyingi bandlar davom etadi. |
 
 ## Tekshiruv holati
 
@@ -22,7 +22,7 @@
 - PostGIS migratsiyalari va seed mahalliy bazada bajarildi. Redis va S3 xizmati ishga tushdi. `bucket-init` ikkala bucketni va ularning ruxsatlarini sozladi.
 - TypeScript lint va ishlab chiqarish buildi o‘tdi. Umumiy domenning 9 ta testi hamda alohida PostGIS bazasidagi API e2e sinovi o‘tdi.
 - `pnpm dev` bilan Swagger, kampaniya lentasi, masjid qidiruvi, ommaviy bosh sahifa va admin kirishi tekshirildi. Sinov administratori OTP orqali panelni ochdi. Sinov arizachisi yopiq S3 bucketiga imzolangan URL orqali namuna hujjatini yukladi va arizani yubordi.
-- `flutter analyze` xatosiz yakunlandi va Flutter’ning 14 ta testi, jumladan namoz navigatsiyasi, Hashar va Ramazon hisobidagi sana chegaralari sinovlari o‘tdi.
+- `flutter analyze` xatosiz yakunlandi va Flutter’ning 17 ta testi o‘tdi. Qazo sanog‘ining mahalliy saqlanishi va yil almashganda namoz ketma-ketligi ham tekshirildi.
 - M9 migratsiyasi mahalliy va test PostGIS bazalarida qo‘llandi. E2E sinovlari yopiq hujjatlar auditi, parallel homiylik so‘rovlari, hisobotlarga kirish va universitet to‘loviga ikki administrator tasdig‘ini tekshirdi.
 - M10 migratsiyalari mahalliy va test PostGIS bazalariga qo‘llandi. Hashar sinovida bitta bo‘sh joyga parallel so‘rovlar, GPS masofasi, xizmat vaqti va sertifikatga kirish tekshirildi. Kirillcha PDF namunasining renderi ko‘rib chiqildi.
 - M1–M8 asosiy o‘zgarishlari `d74d28a` commitida saqlandi va `origin/main` ga yuborildi.

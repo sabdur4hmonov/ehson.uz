@@ -150,6 +150,7 @@ Usullar (foydalanuvchi bittasini tanlaydi):
 
 Qo'shimcha:
 - Qazo namozlar hisobi
+- Qazo qoldig‘i har namoz uchun alohida yuritiladi. Kunlik belgilar va to‘liq kunlar ketma-ketligi ilovaning mahalliy xotirasida saqlanadi.
 - Ketma-ketlik (streak) — lekin shaxsiy, ommaviy emas
 - Ayollar uchun hayz kunlarida rejimni to'xtatish (maxfiy, bir tugma bilan)
 - Kasallik/safar rejimi
