@@ -115,6 +115,8 @@ Mobil «Namoz» bo‘limidagi Ramazon sahifasi saqlangan taqvim bilan oflayn ish
 
 «Namoz» bo‘limidagi qazo hisobida har namoz uchun qoldiq va kundalik belgilash bor. Ketma-ketlik barcha besh namoz belgilangan kunlardan hisoblanadi. Qaydlar ilovaning mahalliy xotirasida saqlanadi.
 
+Android bosh ekranidagi «Keyingi namoz» vidjeti tanlangan shahar va keyingi namoz vaqtini ko‘rsatadi. Ilova ochilganda yoki shahar tanlovi o‘zgarganda vidjet uchun keyingi sakkiz kunlik ma’lumot tayyorlanadi.
+
 ## Tekshiruv
 
 ```powershell

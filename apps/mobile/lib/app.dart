@@ -16,6 +16,7 @@ import 'features/khatm/khatm_page.dart';
 import 'features/mosques/mosques.dart';
 import 'features/prayer/prayer_page.dart';
 import 'features/prayer/prayer_config.dart';
+import 'features/prayer/prayer_widget.dart';
 import 'features/qazo/qazo_page.dart';
 import 'features/ramadan/ramadan_page.dart';
 import 'features/settings/settings_page.dart';
@@ -164,12 +165,15 @@ class _ReminderLifecycleState extends ConsumerState<ReminderLifecycle>
     if (previousLocale == copy.tag) return;
     previousLocale = copy.tag;
     unawaited(sync(copy));
+    unawaited(publishPrayerWidget(ref.read(currentCity), copy));
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && mounted) {
-      unawaited(sync(Copy.of(context)));
+      final copy = Copy.of(context);
+      unawaited(sync(copy));
+      unawaited(publishPrayerWidget(ref.read(currentCity), copy));
     }
   }
 
@@ -213,7 +217,12 @@ class _ReminderLifecycleState extends ConsumerState<ReminderLifecycle>
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) {
+    ref.listen(currentCity, (_, city) {
+      unawaited(publishPrayerWidget(city, Copy.of(context)));
+    });
+    return widget.child;
+  }
 }
 
 class MainShell extends StatelessWidget {
