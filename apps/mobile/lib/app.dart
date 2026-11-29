@@ -16,6 +16,7 @@ import 'features/mosques/mosques.dart';
 import 'features/prayer/prayer_page.dart';
 import 'features/prayer/prayer_config.dart';
 import 'features/settings/settings_page.dart';
+import 'features/sponsorship/sponsorship_page.dart';
 import 'features/zakat/zakat_page.dart';
 
 const navigation = ['home', 'prayer', 'charity', 'dhikr', 'more'];
@@ -40,6 +41,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/mosques', builder: (_, _) => const MosquesPage()),
       GoRoute(path: '/login', builder: (_, _) => const LoginPage()),
       GoRoute(path: '/application', builder: (_, _) => const ApplicationPage()),
+      GoRoute(path: '/sponsorship', builder: (_, _) => const SponsorshipPage()),
       GoRoute(path: '/xatm', builder: (_, _) => const KhatmPage()),
       GoRoute(path: '/xatm/create', builder: (_, _) => const CreateKhatmPage()),
       GoRoute(

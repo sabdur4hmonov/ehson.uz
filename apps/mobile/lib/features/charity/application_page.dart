@@ -137,7 +137,9 @@ class _ApplicationPageState extends ConsumerState<ApplicationPage> {
       return;
     }
     final target = await api.post('/campaigns/$draftId/documents', {
-      'type': 'SUPPORTING_DOCUMENT',
+      'type': category == 'STUDENT_CONTRACT'
+          ? 'UNIVERSITY_CONTRACT'
+          : 'SUPPORTING_DOCUMENT',
       'contentType': type,
       'contentLength': length,
     }, withSession: true);
@@ -311,7 +313,11 @@ class _ApplicationPageState extends ConsumerState<ApplicationPage> {
                     Text('${copy['applicationUploaded']} · $uploaded'),
                     OutlinedButton(
                       onPressed: busy ? null : uploadDocument,
-                      child: Text(copy['applicationUpload']),
+                      child: Text(
+                        copy[category == 'STUDENT_CONTRACT'
+                            ? 'applicationUploadContract'
+                            : 'applicationUpload'],
+                      ),
                     ),
                     FilledButton(
                       onPressed: busy || uploaded == 0

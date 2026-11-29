@@ -14,6 +14,7 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { CurrentActor, Roles } from './auth';
 import { Actor, audit, Database, jsonSafe, requireIndependentReviewer } from './core';
 import { PayoutDto } from './dto';
+import { requireEligiblePayee } from './student-contract';
 
 @Injectable()
 class PayoutService {
@@ -40,9 +41,11 @@ class PayoutService {
     return this.db.atomic(async (tx) => {
       const campaign = await tx.campaign.findUniqueOrThrow({
         where: { id: dto.campaignId },
+        include: { payee: { select: { type: true } } },
       });
       if (!['CLOSED', 'REPORTED'].includes(campaign.state) || !campaign.payeeId)
         throw new ConflictException('PAYOUT_UNAVAILABLE');
+      requireEligiblePayee(campaign.category, campaign.payee?.type);
       const { _sum } = await tx.payout.aggregate({
         where: { campaignId: campaign.id },
         _sum: { amountTiyin: true, zakatTiyin: true },
@@ -91,7 +94,11 @@ class PayoutService {
 
   async sent(actor: Actor, id: string) {
     return this.db.atomic(async (tx) => {
-      const payout = await tx.payout.findUniqueOrThrow({ where: { id } });
+      const payout = await tx.payout.findUniqueOrThrow({
+        where: { id },
+        include: { campaign: { select: { category: true } }, payee: { select: { type: true } } },
+      });
+      requireEligiblePayee(payout.campaign.category, payout.payee.type);
       if (
         payout.status !== 'APPROVED' ||
         !payout.firstAdminId ||

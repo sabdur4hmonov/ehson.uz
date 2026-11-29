@@ -167,6 +167,7 @@ const common = {
   HOUSING: ['Uy-joy', 'Уй-жой', 'Жильё'],
   FOOD: ['Oziq-ovqat', 'Озиқ-овқат', 'Продовольствие'],
   EDUCATION: ['Ta’lim', 'Таълим', 'Образование'],
+  STUDENT_CONTRACT: ['Talaba kontrakti', 'Талаба контракти', 'Оплата обучения'],
   DEBT: ['Qarz', 'Қарз', 'Долги'],
   OTHER: ['Boshqa', 'Бошқа', 'Другое'],
   SADAQA: ['Sadaqa', 'Садақа', 'Садака'],

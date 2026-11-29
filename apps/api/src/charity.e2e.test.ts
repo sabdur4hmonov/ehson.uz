@@ -52,6 +52,7 @@ const fakeId = randomUUID();
       headers: { 'Content-Type': 'application/pdf', 'If-None-Match': '*' },
     });
     jest.spyOn(app.get(Storage), 'check').mockResolvedValue(undefined);
+    jest.spyOn(app.get(Storage), 'get').mockResolvedValue('http://localhost/fixture-read');
     configure(app);
     await app.init();
     db = app.get(Database);
@@ -126,6 +127,162 @@ const fakeId = randomUUID();
       header: 'Bearer ' + (await jwt.signAsync({ sub: id, kind: 'access' })),
     };
   }
+
+  it('keeps child records private and processes sponsorships through fund staff', async () => {
+    const admin = await auth(['ADMIN']);
+    const first = await auth(['COMMISSION']);
+    const second = await auth(['COMMISSION']);
+    const advisor = await auth(['RELIGIOUS_ADVISOR']);
+    const donor = await auth(['DONOR']);
+    const outsider = await auth(['ADMIN']);
+    const fund = await fixtureFund();
+    const api = request(app.getHttpServer());
+    for (const member of [admin, first, second, advisor]) {
+      await api.patch('/orphans/staff/membership').set('Authorization', admin.header)
+        .send({ fundId: fund.id, userId: member.id, assigned: true }).expect(200);
+    }
+    const draft = {
+      fundId: fund.id, firstName: 'Fixture', ageRange: 'AGE_6_12', region: 'TOSHKENT', needs: ['FOOD'],
+    };
+    await api.post('/orphans').set('Authorization', outsider.header).send(draft).expect(403);
+    const created = await api.post('/orphans').set('Authorization', admin.header).send(draft).expect(201);
+    const id = String(created.body.id);
+    const path = '/orphans/' + id;
+    await api.get(path).expect(404);
+    const staffDetail = '/orphans/staff/' + id;
+    await api.get(staffDetail).set('Authorization', outsider.header).expect(403);
+    await api.get(staffDetail).set('Authorization', first.header).expect(200);
+    const step = (number: number, extra = {}) => api.post(path + '/steps').set('Authorization', admin.header)
+      .send({ step: number, ...extra });
+    const publish = () => api.post(path + '/publish').set('Authorization', admin.header);
+    await step(2, { registryStatus: 'FOUND' }).expect(409);
+    await step(1).expect(201);
+    await step(2, { registryStatus: 'FOUND' }).expect(201);
+    await step(3).expect(409, { code: 'GUARDIAN_CONSENT_REQUIRED' });
+    const upload = await api.post(path + '/documents').set('Authorization', admin.header)
+      .send({ type: 'GUARDIAN_CONSENT', contentType: 'application/pdf', contentLength: 5 }).expect(201);
+    const docId = String(upload.body.id);
+    const document = '/orphans/documents/' + docId;
+    await api.get(document).set('Authorization', donor.header).expect(403);
+    await api.get(document).set('Authorization', first.header).expect(200)
+      .expect({ url: 'http://localhost/fixture-read', expiresIn: 300 });
+    await api.patch(document + '/verify').set('Authorization', first.header).expect(200);
+    await step(3).expect(201);
+    await step(4).expect(201);
+    for (const voter of [first, second]) {
+      await api.post(path + '/votes').set('Authorization', voter.header).send({ approved: true }).expect(201);
+    }
+    await publish().expect(409, { code: 'COMMISSION_APPROVAL_REQUIRED' });
+    await api.post(path + '/votes').set('Authorization', advisor.header).send({ approved: false }).expect(201);
+    await publish().expect(201);
+    await api.get(path).expect(200, {
+      id, firstName: draft.firstName, ageRange: draft.ageRange, region: draft.region, needs: draft.needs,
+    });
+    expect(await db.auditLog.count({ where: { action: 'ORPHAN_PRIVATE_PROFILE_VIEWED', entityId: id } })).toBe(1);
+    expect(await db.auditLog.count({ where: { action: 'ORPHAN_DOCUMENT_VIEW', entityId: docId } })).toBe(1);
+
+    const requestId = randomUUID();
+    const start = (idempotencyId = requestId, authorization = donor.header) =>
+      api.post(path + '/sponsorships').set('Authorization', authorization)
+        .send({ requestId: idempotencyId, monthlyTiyin: '100000' });
+    const [started, repeated] = await Promise.all([start().expect(201), start().expect(201)]);
+    expect(repeated.body).toEqual(started.body);
+    await start(requestId, outsider.header).expect(409);
+    await start(randomUUID()).expect(409);
+    expect(started.body).toMatchObject({ id: requestId, status: 'ACTIVE', monthlyTiyin: '100000' });
+    expect(started.body).not.toHaveProperty('fundBankAccount');
+    expect(await db.sponsorship.findUniqueOrThrow({ where: { id: requestId } })).toMatchObject({
+      fundBankAccount: fund.bankAccount, providerSubscriptionId: 'mock_subscription_' + requestId,
+    });
+    const sponsorship = '/orphans/sponsorships/' + requestId;
+    const report = { year: 2026, quarter: 4, spentTiyin: '100000', needsCovered: ['FOOD'] };
+    await api.post(path + '/reports').set('Authorization', outsider.header).send(report).expect(403);
+    const published = await api.post(path + '/reports').set('Authorization', admin.header).send(report).expect(201);
+    await api.post(path + '/reports').set('Authorization', admin.header).send(report).expect(409);
+    await api.get(sponsorship + '/reports').set('Authorization', outsider.header).expect(404);
+    await api.get(sponsorship + '/reports').set('Authorization', donor.header).expect(200, [published.body]);
+    await api.post(sponsorship + '/messages').set('Authorization', donor.header)
+      .send({ topic: 'SUPPORT', text: 'forbidden free text' }).expect(400);
+    const message = await api.post(sponsorship + '/messages').set('Authorization', donor.header)
+      .send({ topic: 'SUPPORT' }).expect(201);
+    const reply = '/orphans/staff/messages/' + message.body.id;
+    await api.patch(reply).set('Authorization', outsider.header).send({ response: 'ACKNOWLEDGED' }).expect(403);
+    const replied = await api.patch(reply).set('Authorization', admin.header).send({ response: 'ACKNOWLEDGED' }).expect(200);
+    await api.get(sponsorship + '/messages').set('Authorization', donor.header).expect(200, [replied.body]);
+    await api.post(sponsorship + '/cancel').set('Authorization', outsider.header).expect(404);
+    await api.post(sponsorship + '/cancel').set('Authorization', donor.header).expect(201, { status: 'CANCELLED' });
+    await start(randomUUID()).expect(201);
+  }, 60_000);
+
+  async function fixtureFund() {
+    return db.fund.create({ data: {
+      name: 'Fixture fund', legalId: randomUUID(), bankAccount: '00000000000000000002', contacts: 'example.test',
+    } });
+  }
+
+  it('requires a verified university contract and reserves payouts for universities', async () => {
+    const applicant = await auth(['BENEFICIARY']);
+    const reviewer = await auth(['COMMISSION']);
+    const admin = await auth(['ADMIN']);
+    const secondAdmin = await auth(['ADMIN']);
+    const fund = await fixtureFund();
+    const university = await db.payee.create({ data: {
+      name: 'Fixture university', type: 'UNIVERSITY', bankAccount: '00000000000000000003',
+    } });
+    const vendor = await db.payee.create({ data: {
+      name: 'Fixture vendor', type: 'VENDOR', bankAccount: '00000000000000000004',
+    } });
+    const api = request(app.getHttpServer());
+    const draft = {
+      title: 'Fixture education', purpose: 'Fixture purpose', region: 'Test', category: 'STUDENT_CONTRACT',
+      riskLevel: 'OTHER', targetTiyin: '100000', deadline: new Date(+clock + 4 * DAY_MS).toISOString(), fundId: fund.id,
+    };
+    await api.post('/campaigns').set('Authorization', applicant.header)
+      .send({ ...draft, payeeId: vendor.id }).expect(409, { code: 'UNIVERSITY_PAYEE_REQUIRED' });
+    const created = await api.post('/campaigns').set('Authorization', applicant.header).send(draft).expect(201);
+    const id = String(created.body.id);
+    const path = '/campaigns/' + id;
+    const assign = (payeeId: string) => api.patch(path + '/payee').set('Authorization', admin.header).send({ payeeId });
+    await assign(vendor.id).expect(409);
+    await assign(university.id).expect(200);
+    await api.put('/payees/' + university.id).set('Authorization', admin.header)
+      .send({ type: 'VENDOR', name: university.name, bankAccount: university.bankAccount }).expect(409);
+    const upload = (type: string) => api.post(path + '/documents').set('Authorization', applicant.header)
+      .send({ type, contentType: 'application/pdf', contentLength: 5 }).expect(201);
+    const generic = await upload('SUPPORTING_DOCUMENT');
+    const contract = await upload('UNIVERSITY_CONTRACT');
+    await api.post(path + '/submit').set('Authorization', applicant.header).expect(201);
+    const verify = (docId: string, verified: boolean) => api.patch('/verification/documents/' + docId)
+      .set('Authorization', reviewer.header).send({ verified }).expect(200);
+    const step = (number: number) => api.post(`/verification/${id}/steps`).set('Authorization', reviewer.header)
+      .send({ step: number, result: true });
+    const move = (to: string, extra = {}) => api.post(path + '/transition').set('Authorization', reviewer.header)
+      .send({ to, ...extra });
+    await step(1).expect(201);
+    await move('AUTO_CHECKED').expect(201);
+    await verify(generic.body.id, true);
+    await step(3).expect(409, { code: 'UNIVERSITY_CONTRACT_REQUIRED' });
+    await verify(contract.body.id, true);
+    await step(3).expect(201);
+    await verify(contract.body.id, false);
+    await move('DOCS_VERIFIED', { registryStatus: 'SKIPPED' }).expect(409);
+    await verify(contract.body.id, true);
+    await step(3).expect(201);
+    await move('DOCS_VERIFIED', { registryStatus: 'SKIPPED' }).expect(201);
+
+    const createPayout = () => api.post('/payouts').set('Authorization', admin.header)
+      .send({ campaignId: id, amountTiyin: '100000' });
+    await db.campaign.update({ where: { id }, data: { state: 'CLOSED', collectedTiyin: 100000n, payeeId: vendor.id } });
+    await createPayout().expect(409, { code: 'UNIVERSITY_PAYEE_REQUIRED' });
+    await db.campaign.update({ where: { id }, data: { payeeId: university.id } });
+    const payout = await createPayout().expect(201);
+    const payoutPath = '/payouts/' + payout.body.id;
+    await api.post(payoutPath + '/approve').set('Authorization', admin.header).expect(201);
+    await api.post(payoutPath + '/approve').set('Authorization', admin.header).expect(409);
+    await api.post(payoutPath + '/approve').set('Authorization', secondAdmin.header).expect(201);
+    await api.post(payoutPath + '/sent').set('Authorization', admin.header).expect(201);
+    expect(payout.body.payeeId).toBe(university.id);
+  }, 60_000);
 
   it('applies verification, announcement, idempotent payment, reporting, and payout rules', async () => {
     const beneficiary = await auth(['BENEFICIARY', 'COMMISSION', 'ADMIN']);

@@ -9,6 +9,7 @@ import { DonationsModule } from './donations';
 import { JobsModule } from './jobs';
 import { KhatmsModule } from './khatms';
 import { MosquesModule } from './mosques';
+import { OrphansModule } from './orphans';
 import { PayoutsModule } from './payouts';
 import { ReportsModule } from './reports';
 import { StorageModule } from './storage';
@@ -31,6 +32,7 @@ import { ZakatModule } from './zakat';
     PayoutsModule,
     ReportsModule,
     MosquesModule,
+    OrphansModule,
     ZakatModule,
     TransparencyModule,
     JobsModule,

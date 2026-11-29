@@ -9,7 +9,15 @@ import '../../core/api.dart';
 import '../../core/i18n.dart';
 import '../zakat/calculation.dart';
 
-const categories = ['MEDICAL', 'HOUSING', 'FOOD', 'EDUCATION', 'DEBT', 'OTHER'];
+const categories = [
+  'MEDICAL',
+  'HOUSING',
+  'FOOD',
+  'EDUCATION',
+  'STUDENT_CONTRACT',
+  'DEBT',
+  'OTHER',
+];
 const donationTypes = ['SADAQA', 'ZAKAT', 'FITR', 'FIDYA', 'VAQF'];
 typedef Filters = ({String category, String region, bool urgent});
 final feedProvider = FutureProvider.autoDispose.family<List<Json>, Filters>((
@@ -67,6 +75,11 @@ class _CharityPageState extends ConsumerState<CharityPage> {
             leading: const Icon(Icons.add_circle_outline),
             title: Text(copy['application']),
             onTap: () => context.push('/application'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.volunteer_activism_outlined),
+            title: Text(copy['sponsorship']),
+            onTap: () => context.push('/sponsorship'),
           ),
           DropdownButtonFormField<String>(
             initialValue: category,

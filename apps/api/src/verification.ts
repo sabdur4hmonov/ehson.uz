@@ -25,6 +25,7 @@ import {
   ZakatEligibilityDto,
 } from './dto';
 import { Storage } from './storage';
+import { verifiedDocumentFor } from './student-contract';
 
 const stepStates: Record<number, CampaignState[]> = {
   1: ['SUBMITTED'],
@@ -74,6 +75,7 @@ class VerificationService {
         id: true,
         title: true,
         purpose: true,
+        category: true,
         state: true,
         suspendedFrom: true,
         registryStatus: true,
@@ -100,10 +102,11 @@ class VerificationService {
         dto.step === 3 &&
         dto.result &&
         !(await tx.campaignDocument.count({
-          where: { campaignId: id, verified: true },
+          where: verifiedDocumentFor(id, campaign.category),
         }))
       ) {
-        throw new ConflictException('VERIFIED_DOCUMENT_REQUIRED');
+        throw new ConflictException(campaign.category === 'STUDENT_CONTRACT'
+          ? 'UNIVERSITY_CONTRACT_REQUIRED' : 'VERIFIED_DOCUMENT_REQUIRED');
       }
       const data = {
         verifierId: actor.id,
@@ -209,7 +212,7 @@ class VerificationService {
       if (
         !dto.verified &&
         !(await tx.campaignDocument.count({
-          where: { campaignId: doc.campaignId, verified: true },
+          where: verifiedDocumentFor(doc.campaignId, campaign.category),
         }))
       ) {
         await tx.verificationStep.updateMany({

@@ -180,6 +180,8 @@ const labels = {
   SENT: ['Yuborildi', 'Юборилди', 'Выплачена'],
   CLINIC: ['Klinika', 'Клиника', 'Клиника'],
   VENDOR: ['Yetkazib beruvchi', 'Етказиб берувчи', 'Поставщик'],
+  UNIVERSITY: ['Universitet', 'Университет', 'Университет'],
+  UNIVERSITY_CONTRACT: ['Universitet kontrakti', 'Университет контракти', 'Договор на обучение'],
   BENEFICIARY: ['Ehson oluvchi', 'Эҳсон олувчи', 'Получатель помощи'],
   mosques: ['Masjidlar', 'Масжидлар', 'Мечети'],
   zakat: ['Zakot', 'Закот', 'Закят'],

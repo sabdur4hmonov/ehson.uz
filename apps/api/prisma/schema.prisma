@@ -58,6 +58,7 @@ enum Category {
   HOUSING
   FOOD
   EDUCATION
+  STUDENT_CONTRACT
   DEBT
   OTHER
 }
@@ -86,6 +87,7 @@ enum DonationResolutionAction {
 enum PayeeType {
   CLINIC
   VENDOR
+  UNIVERSITY
   BENEFICIARY
 }
 
@@ -117,6 +119,8 @@ model User {
   khatms Khatm[]
   khatmParts KhatmPart[]
   khatmNotices KhatmNotice[]
+  fundAssignments FundStaff[]
+  sponsorships Sponsorship[]
 }
 
 model Fund {
@@ -126,6 +130,132 @@ model Fund {
   bankAccount String
   contacts String
   campaigns Campaign[]
+  staff FundStaff[]
+  orphanProfiles OrphanProfile[]
+}
+
+enum OrphanAgeRange {
+  AGE_0_5
+  AGE_6_12
+  AGE_13_17
+}
+
+enum OrphanNeed {
+  FOOD
+  CLOTHING
+  EDUCATION
+  HEALTH
+  SHELTER
+}
+
+enum OrphanDocumentKind {
+  GUARDIAN_CONSENT
+  PRIVATE_PROFILE
+}
+
+enum SponsorshipStatus {
+  PENDING
+  ACTIVE
+  CANCELLED
+}
+
+enum SponsorshipMessageTopic {
+  QUARTERLY_REPORT
+  SUPPORT
+  ACCOUNT
+}
+
+enum SponsorshipMessageResponse {
+  ACKNOWLEDGED
+  SEE_REPORT
+  CONTACT_FUND
+}
+
+model FundStaff {
+  fundId String
+  fund Fund @relation(fields: [fundId], references: [id])
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  @@id([fundId, userId])
+}
+
+model OrphanProfile {
+  id String @id @default(uuid())
+  fundId String
+  fund Fund @relation(fields: [fundId], references: [id])
+  firstName String
+  ageRange OrphanAgeRange
+  region String
+  needs OrphanNeed[]
+  verificationLevel Int @default(0)
+  registryStatus RegistryStatus?
+  publishedAt DateTime?
+  createdAt DateTime @default(now())
+  documents OrphanDocument[]
+  votes OrphanVote[]
+  sponsorships Sponsorship[]
+  reports SponsorshipReport[]
+  @@index([publishedAt])
+}
+
+model OrphanDocument {
+  id String @id @default(uuid())
+  profileId String
+  profile OrphanProfile @relation(fields: [profileId], references: [id])
+  kind OrphanDocumentKind
+  storageKey String @unique
+  verifiedAt DateTime?
+  @@index([profileId, kind])
+}
+
+model OrphanVote {
+  profileId String
+  profile OrphanProfile @relation(fields: [profileId], references: [id])
+  voterId String
+  roles Role[]
+  approved Boolean
+  @@id([profileId, voterId])
+}
+
+model Sponsorship {
+  id String @id
+  profileId String
+  profile OrphanProfile @relation(fields: [profileId], references: [id])
+  sponsorId String
+  sponsor User @relation(fields: [sponsorId], references: [id])
+  activeSponsorId String?
+  monthlyTiyin BigInt
+  fundBankAccount String
+  status SponsorshipStatus @default(PENDING)
+  providerSubscriptionId String? @unique
+  createdAt DateTime @default(now())
+  cancelledAt DateTime?
+  messages SponsorshipMessage[]
+  @@unique([profileId, activeSponsorId])
+  @@index([sponsorId, createdAt])
+}
+
+model SponsorshipReport {
+  id String @id @default(uuid())
+  profileId String
+  profile OrphanProfile @relation(fields: [profileId], references: [id])
+  year Int
+  quarter Int
+  spentTiyin BigInt
+  needsCovered OrphanNeed[]
+  publishedAt DateTime @default(now())
+  @@unique([profileId, year, quarter])
+}
+
+model SponsorshipMessage {
+  id String @id @default(uuid())
+  sponsorshipId String
+  sponsorship Sponsorship @relation(fields: [sponsorshipId], references: [id])
+  topic SponsorshipMessageTopic
+  response SponsorshipMessageResponse?
+  createdAt DateTime @default(now())
+  respondedAt DateTime?
+  @@index([sponsorshipId, createdAt])
 }
 
 model Payee {

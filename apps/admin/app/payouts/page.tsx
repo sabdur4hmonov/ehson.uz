@@ -9,7 +9,7 @@ type Payout = {
   id: string;
   campaignId: string;
   campaign: { title: string };
-  payee: { name: string; type: 'CLINIC' | 'VENDOR' | 'BENEFICIARY' };
+  payee: { name: string; type: 'CLINIC' | 'VENDOR' | 'UNIVERSITY' | 'BENEFICIARY' };
   amountTiyin: string;
   zakatTiyin: string;
   status: 'PENDING' | 'APPROVED' | 'SENT';

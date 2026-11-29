@@ -252,10 +252,12 @@ export class FundDto {
   @ApiProperty() @Matches(/^\d{20}$/) bankAccount!: string;
   @ApiProperty() @IsString() @Length(1, 250) contacts!: string;
 }
+const payeeTypes = ['CLINIC', 'VENDOR', 'UNIVERSITY', 'BENEFICIARY'] as const;
+
 export class PayeeDto {
-  @ApiProperty({ enum: ['CLINIC', 'VENDOR', 'BENEFICIARY'] })
-  @IsIn(['CLINIC', 'VENDOR', 'BENEFICIARY'])
-  type!: 'CLINIC' | 'VENDOR' | 'BENEFICIARY';
+  @ApiProperty({ enum: payeeTypes })
+  @IsIn(payeeTypes)
+  type!: (typeof payeeTypes)[number];
   @ApiProperty() @IsString() @Length(1, 150) name!: string;
   @ApiProperty() @Matches(/^\d{20}$/) bankAccount!: string;
   @ApiPropertyOptional({ nullable: true })

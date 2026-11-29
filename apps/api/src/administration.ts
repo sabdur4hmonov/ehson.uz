@@ -16,6 +16,7 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { CurrentActor, Public, Roles } from './auth';
 import { Actor, audit, Database } from './core';
 import { FeedDto, FundDto, PayeeDto } from './dto';
+import { requireEligiblePayee } from './student-contract';
 
 @ApiTags('funds')
 @ApiBearerAuth()
@@ -100,6 +101,9 @@ class PayeeController {
     return this.db.atomic(async (tx) => {
       if (await tx.payout.count({ where: { payeeId: id } }))
         throw new ConflictException('PAYEE_LOCKED');
+      if (dto.type !== 'UNIVERSITY' && await tx.campaign.count({
+        where: { payeeId: id, category: 'STUDENT_CONTRACT' },
+      })) requireEligiblePayee('STUDENT_CONTRACT', dto.type);
       if (
         dto.contactUserId &&
         await tx.campaign.count({ where: { payeeId: id, beneficiaryId: dto.contactUserId } })

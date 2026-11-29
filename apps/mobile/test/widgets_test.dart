@@ -210,6 +210,43 @@ void main() {
     expect(queries.last, {'region': 'Samarqand', 'urgent': true});
   });
 
+  testWidgets('charity opens the public sponsorship directory', (tester) async {
+    await launch(
+      tester,
+      request: (request, handler) {
+        if (request.path == '/campaigns') {
+          resolveFeed(request, handler);
+          return;
+        }
+        expect(request.path, '/orphans');
+        expect(request.headers['Authorization'], isNull);
+        handler.resolve(
+          Response(
+            requestOptions: request,
+            data: [
+              {
+                'id': 'fixture',
+                'firstName': 'Fixture',
+                'ageRange': 'AGE_6_12',
+                'region': 'TOSHKENT',
+                'needs': ['FOOD'],
+              },
+            ],
+          ),
+        );
+      },
+    );
+    await tester.tap(
+      find.widgetWithText(NavigationDestination, copy['charity']),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(copy['sponsorship']));
+    await tester.pumpAndSettle();
+    expect(find.text('Fixture'), findsOneWidget);
+    expect(find.textContaining(copy['sponsorRegion_TOSHKENT']), findsOneWidget);
+    expect(fixture.get('/orphans'), isNull);
+  });
+
   testWidgets('tasbih increments and resets', (tester) async {
     await tester.pumpWidget(view(const Tasbih()));
     await tester.pumpAndSettle();

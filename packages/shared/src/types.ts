@@ -51,6 +51,7 @@ export const categories = [
   'HOUSING',
   'FOOD',
   'EDUCATION',
+  'STUDENT_CONTRACT',
   'DEBT',
   'OTHER',
 ] as const;

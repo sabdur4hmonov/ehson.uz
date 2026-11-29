@@ -72,7 +72,7 @@ function Fields({
               name={input.key}
               defaultValue={String(item?.[input.key] ?? 'CLINIC')}
             >
-              {(['CLINIC', 'VENDOR', 'BENEFICIARY'] as const).map((type) => (
+              {(['CLINIC', 'VENDOR', 'UNIVERSITY', 'BENEFICIARY'] as const).map((type) => (
                 <option key={type} value={type}>
                   {text(type)}
                 </option>

@@ -82,8 +82,8 @@ flutter run --dart-define=API_URL=http://10.0.2.2:3001 --dart-define=MOCK_MYID=t
 
 ## 7. Backlog
 
-### M6 — finish (state: API/web/admin run locally, 10 Flutter tests, lockfiles exist)
-- [ ] Commit and push everything done so far (see blocker handling if git is denied).
+### M6 — finish (state: API/web/admin run locally, 11 Flutter tests, lockfiles exist)
+- [x] Commit and push everything done so far (see blocker handling if git is denied).
 - [ ] Clean-clone test: clone into a temp folder, follow README only, everything starts. Fix README gaps.
 - [ ] Mobile verification without emulator if disk is short: `flutter build apk --debug` succeeds; add integration-style widget tests for home, prayer, charity feed, zakat.
 - [x] District coverage: resolve the open districts listed in STATUS using open-licensed sources only; keep the "unverified" list for the rest.
@@ -100,9 +100,9 @@ flutter run --dart-define=API_URL=http://10.0.2.2:3001 --dart-define=MOCK_MYID=t
 - [x] Mobile + web + bot UI. No bundled Quran text — configurable link to an approved source.
 
 ### M9 — Yetim homiyligi + talaba kontrakti
-- [ ] `OrphanProfile` (5-step verification + guardian consent doc), public view = first name, age range, region, needs only (§3.11). Audit every full-data view.
-- [ ] `Sponsorship` (monthly, `RecurringPaymentProvider` interface + mock), `SponsorshipReport` (quarterly, by fund), moderated messages via fund.
-- [ ] Campaign category `STUDENT_CONTRACT`, payee type `UNIVERSITY`, required university contract document, payout only to university.
+- [x] `OrphanProfile` (5-step verification + guardian consent doc), public view = first name, age range, region, needs only (§3.11). Audit every full-data view.
+- [x] `Sponsorship` (monthly, `RecurringPaymentProvider` interface + mock), `SponsorshipReport` (quarterly, by fund), moderated messages via fund.
+- [x] Campaign category `STUDENT_CONTRACT`, payee type `UNIVERSITY`, required university contract document, payout only to university.
 
 ### M10 — Ko'ngillilar va Hashar
 - [ ] Volunteer profiles (MyID, skills, area, rating, hours); field-visit tasks with GPS+time stamp reports feeding verification step 4.

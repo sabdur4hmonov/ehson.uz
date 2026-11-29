@@ -93,6 +93,12 @@ Vebda `/xatm`, mobilda bosh sahifadagi «Jamoaviy xatm», Telegram’da `/xatm` 
 
 API sozlamasida `KHATM_PART_HOLD_HOURS` band muddatini belgilaydi. `KHATM_READING_URL` ga ruxsatli HTTPS manba qo‘shilguncha o‘qish manbasi «tekshiruvda» belgisi bilan ko‘rsatiladi.
 
+## Yetim homiyligi va talaba kontrakti
+
+Mobil ilovaning «Ehson» bo‘limidan ochiq homiylik profillari, oylik sinov obunalari, choraklik hisobotlar va fondga yuborilgan so‘rovlar ochiladi. `/docs` dagi `orphan-profiles` va `sponsorships` bo‘limlarida fond xodimlarining API amallari ko‘rsatilgan. Administrator xodimni fondga biriktiradi, fond a’zolari bolaga oid yopiq hujjat va hisobotlar bilan ishlaydi. Oylik to‘lov adapteri mahalliy sinov ma’lumotlaridan foydalanadi.
+
+Talaba arizasi uchun mobil ilovada «Talaba kontrakti» tanlanadi va universitet kontrakti yuklanadi. Admin panelida shu toifadagi arizalarga universitet oluvchisi biriktiriladi.
+
 ## Tekshiruv
 
 ```powershell

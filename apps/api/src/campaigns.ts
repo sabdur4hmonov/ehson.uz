@@ -28,6 +28,7 @@ import { CurrentActor, Public, Roles } from './auth';
 import { Actor, audit, Clock, Database, jsonSafe, requireIndependentReviewer } from './core';
 import { AssignPayeeDto, CampaignDto, FeedDto, TransitionDto, UploadDto } from './dto';
 import { Storage } from './storage';
+import { requireEligiblePayee, verifiedDocumentFor } from './student-contract';
 import { queueTelegramPublication } from './telegram-publication';
 
 const applicantUploadStates: CampaignState[] = [
@@ -182,6 +183,7 @@ export class CampaignService {
     return this.db.atomic(async (tx) => {
       if (dto.payeeId) {
         const payee = await tx.payee.findUniqueOrThrow({ where: { id: dto.payeeId } });
+        requireEligiblePayee(dto.category, payee.type);
         if (payee.contactUserId === actor.id)
           throw new ForbiddenException('BENEFICIARY_CONFLICT');
       }
@@ -230,6 +232,7 @@ export class CampaignService {
       if (current.announcedAt || current.state === 'REJECTED')
         throw new ConflictException('PAYEE_LOCKED');
       const payee = await tx.payee.findUniqueOrThrow({ where: { id: payeeId } });
+      requireEligiblePayee(current.category, payee.type);
       if (payee.contactUserId === current.beneficiaryId)
         throw new ForbiddenException('BENEFICIARY_CONFLICT');
       await tx.campaign.update({ where: { id }, data: { payeeId } });
@@ -296,6 +299,17 @@ export class CampaignService {
       }))
     ) {
       throw new ConflictException('VERIFICATION_REQUIRED');
+    }
+    if (campaign.category === 'STUDENT_CONTRACT') {
+      if (to === 'DOCS_VERIFIED' && !await tx.campaignDocument.count({
+        where: verifiedDocumentFor(campaign.id, campaign.category),
+      })) throw new ConflictException('UNIVERSITY_CONTRACT_REQUIRED');
+      if (to === 'APPROVED' || to === 'ANNOUNCED') {
+        const payee = campaign.payeeId
+          ? await tx.payee.findUnique({ where: { id: campaign.payeeId }, select: { type: true } })
+          : null;
+        requireEligiblePayee(campaign.category, payee?.type);
+      }
     }
     const ballots =
       to === 'APPROVED'

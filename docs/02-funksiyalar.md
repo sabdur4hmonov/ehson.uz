@@ -15,6 +15,7 @@ Ehtiyojmand odam (yoki uning yaqin qarindoshi) ilovada ariza to'ldiradi:
 - **Kerakli summa** va **muddat** ("30 kun ichida operatsiya bo'lmasa…")
 - **Hujjatlar:** tibbiy xulosa, klinikaning narx hisob-fakturasi, mahalla ma'lumotnomasi, oila tarkibi
 - **Mobil ariza:** MyID tasdig‘idan keyin qoralama yaratiladi, PDF, JPG, PNG yoki HEIC hujjatlari (har biri 15 MB gacha) yopiq saqlash xizmatiga yuklanadi va ariza tekshiruvga yuboriladi.
+- **Talaba kontrakti:** uchinchi bosqichda universitet kontrakti tasdiqlanadi. To‘lov oluvchisi universitet bo‘lishi shart va o‘tkazma ikki mustaqil administrator tomonidan tasdiqlanadi.
 - **Kim to'laydi:** pul iloji boricha **to'g'ridan-to'g'ri klinikaga / do'konga / xizmat ko'rsatuvchiga** o'tkaziladi, odamning kartasiga emas. Bu firibgarlikni keskin kamaytiradi.
 
 > ⚠️ Qonun bo'yicha jismoniy shaxs faqat o'zi yoki yaqin qarindoshlari uchun pul yig'a oladi. Shuning uchun platformada pul tashkilot hisobiga tushadi (batafsil: 03-huquqiy-va-hamkorlar.md).
@@ -90,6 +91,12 @@ Pul emas, narsa: kiyim, oziq-ovqat, dori, maishiy texnika, kitob. Ko'ngillilar y
 ### A7. Vaqf (sadaqai joriya) 🔵
 
 Doimiy loyihalar: masjid ta'miri, quduq, maktab, kutubxona. "Vaqf" fondi bilan birga.
+
+### A8. Yetim bolaga homiylik 🟡
+
+Fond bolaga oid profilni besh bosqichda tekshiradi. Vasiy roziligi yopiq saqlash xizmatida saqlanadi. Ochiq sahifada bolaning ismi, yosh oralig‘i, hududi va ehtiyoj toifalari ko‘rinadi. Yopiq profil va hujjat ko‘rilganda audit yozuvi yaratiladi.
+
+Homiy oylik obunani boshqaradi va fondning choraklik xarajat hisobotini ko‘radi. So‘rovlar va javoblar fond orqali belgilangan mavzularda yuboriladi. Oylik obuna ishlab chiqish muhitida sinov adapteri bilan tekshiriladi.
 
 ---
 

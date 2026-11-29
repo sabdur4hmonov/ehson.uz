@@ -12,6 +12,7 @@
 | M6 | Arizachi hujjat yuklashi, manfaatlar to‘qnashuvini tekshirish, kech kelgan to‘lovlarni ikki administrator bilan hal qilish, namoz taqvimi va shahar qidiruvi. Tekshiruvlar quyida. |
 | M7 | grammY bot va Mini App, Telegram imzosini tekshirish, raqam orqali mavjud hisobni bog‘lash, e’lon va yakun xulosasini yuborish navbati |
 | M8 | Jamoaviy xatm API, veb va mobil ekranlari hamda botdagi `/xatm` buyrug‘i |
+| M9 | Yetim homiyligi, vasiy roziligi va profil tekshiruvi, oylik sinov obunasi, fond orqali so‘rovlar va choraklik hisobot, universitet kontrakti va universitetga to‘lov qoidasi |
 
 ## Tekshiruv holati
 
@@ -19,10 +20,11 @@
 - PostGIS migratsiyalari va seed mahalliy bazada bajarildi. Redis va S3 xizmati ishga tushdi. `bucket-init` ikkala bucketni va ularning ruxsatlarini sozladi.
 - TypeScript lint va ishlab chiqarish buildi o‘tdi. Umumiy domenning 9 ta testi hamda alohida PostGIS bazasidagi API e2e sinovi o‘tdi.
 - `pnpm dev` bilan Swagger, kampaniya lentasi, masjid qidiruvi, ommaviy bosh sahifa va admin kirishi tekshirildi. Sinov administratori OTP orqali panelni ochdi. Sinov arizachisi yopiq S3 bucketiga imzolangan URL orqali namuna hujjatini yukladi va arizani yubordi.
-- `flutter analyze` xatosiz yakunlandi va Flutter’ning 10 ta testi, jumladan bosh sahifa, namoz, ehson lentasi, zakot va xatm bo‘yicha navigatsiya testlari o‘tdi.
-- Rasmiy Git ruxsati bilan `origin` sozlandi va indeksga yozish tekshirildi.
+- `flutter analyze` xatosiz yakunlandi va Flutter’ning 11 ta testi, jumladan bosh sahifa, namoz, ehson lentasi, zakot, xatm va homiylik bo‘yicha navigatsiya testlari o‘tdi.
+- M9 migratsiyasi mahalliy va test PostGIS bazalarida qo‘llandi. E2E sinovlari yopiq hujjatlar auditi, parallel homiylik so‘rovlari, hisobotlarga kirish va universitet to‘loviga ikki administrator tasdig‘ini tekshirdi.
+- M1–M8 asosiy o‘zgarishlari `d74d28a` commitida saqlandi va `origin/main` ga yuborildi.
 - Android SDK buyruq vositalari o‘rnatildi va emulyator yaratildi. Mavjud Android tasviri taxminan 7,2 GB disk joyi talab qildi. D diskida taxminan 3,8 GB bo‘sh edi va boshqa tasvirni C diskiga yuklash ham joy yetishmagani sababli tugamadi. Qurilmadagi sinov ochiq.
-- Android debug build uchun Gradle keshi loyiha diskiga yo‘naltirildi. Kotlin ikki disk orasidagi manba yo‘llarini nisbiy ko‘rinishga o‘tkazishda to‘xtadi. Android loyihasida Kotlin incremental kompilyatsiyasi o‘chirildi. [Kotlin hujjatlari](https://kotlinlang.org/docs/gradle-compilation-and-caches.html)
+- Android debug build uchun Gradle keshi loyiha diskiga yo‘naltirildi va Kotlin incremental kompilyatsiyasi o‘chirildi. Keyingi urinishda loyiha diskida 1 MB dan kam joy qoldi va APK fayli hosil bo‘lmadi. APK va emulyator sinovi disk joyi yetarli bo‘lgach qayta bajariladi. [Kotlin hujjatlari](https://kotlinlang.org/docs/gradle-compilation-and-caches.html)
 
 ## Tumanlar qamrovi
 
@@ -61,10 +63,4 @@ Markazi yoki aniq joyi tasdiqlanishi kerak bo‘lgan tumanlar orasida quyidagila
 - Ruxsatli namoz taqvimi kelgach, shahar bo‘yicha burchak va daqiqa farqlari sozlanadi. Sinov jadvali faqat test papkasida. Quyosh chiqishi jadvalda bor, namoz eslatmalari ro‘yxatida besh namoz qoladi.
 - Telegram kanalida yuborish natijasi noaniq bo‘lsa, holat `UNKNOWN` bo‘lib qoladi. Qayta yuborish tasdiqlangan tezlik cheklovida amalga oshadi. Hisob bog‘lash uchun bot faqat shaxsiy chatdagi o‘ziga tegishli kontaktni qabul qiladi.
 - Xatmda ishtirokchilarning identifikatorlari ommaviy javobga kiritilmaydi. Tugallanish xabari faqat tegishli ishtirokchilarning veb yoki mobil xatm ekranida ko‘rinadi.
-
-## Pending commits
-
-- `feat: establish ehson.uz monorepo and local environment`
-- `test(mobile): cover primary routes and expand district catalog`
-- `feat(telegram): add bot, verified account linking and channel publications`
-- `feat(khatm): add shared reading rounds across api, web, mobile and bot`
+- Homiylik yozishmalari va hisobotlari tasdiqlangan mavzu va toifalardan tuziladi. Fond a’zoligini administrator boshqaradi. Oylik sinov obunasi fond hisob raqamini saqlaydi va to‘lov provayderining sinov adapteridan foydalanadi.

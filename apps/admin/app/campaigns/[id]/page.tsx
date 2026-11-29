@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import {
   registryStatuses,
   type CampaignState,
+  type Category,
   type RegistryStatus,
 } from '@ehson/shared';
 import { ApiError, api, maybe, requireStaff } from '../../../lib/api';
@@ -13,6 +14,7 @@ import { Empty, messages } from '../../ui';
 type Campaign = {
   title: string;
   purpose: string;
+  category: Category;
   state: CampaignState;
   suspendedFrom: CampaignState | null;
   registryStatus: RegistryStatus | null;
@@ -97,12 +99,15 @@ export default async function Review({
             {
               id: string;
               name: string;
-              type: 'CLINIC' | 'VENDOR' | 'BENEFICIARY';
+              type: 'CLINIC' | 'VENDOR' | 'UNIVERSITY' | 'BENEFICIARY';
             }[]
           >('/payees', { token }),
         )
       : Promise.resolve(null),
   ]);
+  const eligiblePayees = payees?.filter(
+    (payee) => campaign.category !== 'STUDENT_CONTRACT' || payee.type === 'UNIVERSITY',
+  );
   const adminMoves: CampaignState[] = ['ANNOUNCED', 'SUSPENDED', 'CLOSED'];
   const moves = (next[campaign.state] ?? []).filter(
     (state) => admin || !adminMoves.includes(state),
@@ -126,7 +131,7 @@ export default async function Review({
             {text('registry')} · {text(campaign.registryStatus)}
           </p>
         )}
-        {canAssignPayee && payees?.length ? (
+        {canAssignPayee && eligiblePayees?.length ? (
           <div className="mt-3">
             <Form
               action={reviewAction.bind(null, 'assignPayee', id)}
@@ -140,7 +145,7 @@ export default async function Review({
                   required
                 >
                   <option value="">—</option>
-                  {payees.map((payee) => (
+                  {eligiblePayees.map((payee) => (
                     <option key={payee.id} value={payee.id}>
                       {payee.name} · {text(payee.type)}
                     </option>
@@ -201,7 +206,7 @@ export default async function Review({
                 target="_blank"
                 rel="noreferrer"
               >
-                {document.type}
+                {document.type === 'UNIVERSITY_CONTRACT' ? text('UNIVERSITY_CONTRACT') : document.type}
               </a>
               {document.verified && <span>{text('verified')}</span>}
               {checkable && (
