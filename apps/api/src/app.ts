@@ -16,6 +16,7 @@ import { StorageModule } from './storage';
 import { TelegramModule } from './telegram';
 import { TransparencyModule } from './transparency';
 import { VerificationModule } from './verification';
+import { VolunteersModule } from './volunteers';
 import { ZakatModule } from './zakat';
 
 @Module({
@@ -27,6 +28,7 @@ import { ZakatModule } from './zakat';
     AdministrationModule,
     CampaignsModule,
     VerificationModule,
+    VolunteersModule,
     DonationsModule,
     TelegramModule,
     PayoutsModule,

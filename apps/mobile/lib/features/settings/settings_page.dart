@@ -53,6 +53,11 @@ class SettingsPage extends ConsumerWidget {
           onTap: () => context.push('/reminders'),
         ),
         ListTile(
+          leading: const Icon(Icons.people_outline),
+          title: Text(copy['volunteers']),
+          onTap: () => context.push('/volunteers'),
+        ),
+        ListTile(
           leading: const Icon(Icons.person_outline),
           title: Text(copy[authenticated ? 'signOut' : 'signIn']),
           onTap: () async {
@@ -65,8 +70,9 @@ class SettingsPage extends ConsumerWidget {
               await ref.read(apiProvider).logout();
             } catch (_) {
               if (context.mounted) {
-                ScaffoldMessenger.of(context)
-                    .showSnackBar(SnackBar(content: Text(copy['error'])));
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(SnackBar(content: Text(copy['error'])));
               }
             }
           },

@@ -220,6 +220,61 @@ const fakeId = randomUUID();
     } });
   }
 
+  it('accepts GPS evidence from an assigned MyID volunteer and credits hours after independent approval', async () => {
+    const applicant = await auth(['BENEFICIARY']);
+    const volunteer = await auth(['DONOR', 'ADMIN']);
+    const unverified = await auth(['DONOR']);
+    const admin = await auth(['ADMIN']);
+    await db.user.update({ where: { id: unverified.id }, data: { myidVerified: false } });
+    const fund = await fixtureFund();
+    const campaign = await db.campaign.create({ data: {
+      fundId: fund.id, beneficiaryId: applicant.id, title: 'Fixture visit', purpose: 'Fixture purpose',
+      deadline: new Date(+clock + 4 * DAY_MS), region: 'Test', category: 'OTHER', riskLevel: 'OTHER',
+      targetTiyin: 100000n, state: 'DOCS_VERIFIED',
+    } });
+    const api = request(app.getHttpServer());
+    const profile = { region: 'TOSHKENT', skills: ['FIELD_VISIT'] };
+    const register = (header: string) => api.post('/volunteers/me').set('Authorization', header).send(profile);
+    await register(unverified.header).expect(403);
+    const registered = await register(volunteer.header).expect(201);
+    expect(registered.body).toMatchObject({ status: 'PENDING', serviceMinutes: 0 });
+    const assign = (volunteerId: string) => api.post('/volunteers/visits').set('Authorization', admin.header)
+      .send({ campaignId: campaign.id, volunteerId });
+    await assign(volunteer.id).expect(403);
+    await assign(applicant.id).expect(403);
+    await api.patch('/volunteers/staff/' + volunteer.id).set('Authorization', unverified.header)
+      .send({ status: 'ACTIVE' }).expect(403);
+    await api.patch('/volunteers/staff/' + volunteer.id).set('Authorization', admin.header)
+      .send({ status: 'ACTIVE' }).expect(200);
+    const assigned = await assign(volunteer.id).expect(201);
+    await assign(volunteer.id).expect(409);
+    const path = '/volunteers/visits/' + assigned.body.id;
+    const evidence = { lat: 41.3, lng: 69.2, note: 'Fixture report', serviceMinutes: 75 };
+    const review = (header: string) => api.post(path + '/review').set('Authorization', header)
+      .send({ approved: true, rating: 5 });
+    await review(admin.header).expect(409);
+    await api.post(path + '/report').set('Authorization', applicant.header).send(evidence).expect(404);
+    const submitted = await api.post(path + '/report').set('Authorization', volunteer.header).send(evidence).expect(201);
+    expect(submitted.body).toMatchObject({ status: 'SUBMITTED', submittedAt: clock.toISOString() });
+    expect(submitted.body).not.toHaveProperty('latitude');
+    await api.get(path).set('Authorization', applicant.header).expect(404);
+    const detail = await api.get(path).set('Authorization', admin.header).expect(200);
+    expect(detail.body).toMatchObject({ latitude: evidence.lat, longitude: evidence.lng });
+    await review(volunteer.header).expect(403);
+    await api.post(`/verification/${campaign.id}/steps`).set('Authorization', admin.header)
+      .send({ step: 4, result: true }).expect(409, { code: 'FIELD_VISIT_REVIEW_REQUIRED' });
+    await review(admin.header).expect(201);
+    await review(admin.header).expect(409);
+    const me = await api.get('/volunteers/me').set('Authorization', volunteer.header).expect(200);
+    expect(me.body.profile).toMatchObject({ serviceMinutes: 75, ratingTotal: 5, ratingCount: 1 });
+    const gps = await db.$queryRaw<{ lat: number; lng: number }[]>`
+      SELECT ST_Y(gps::geometry) AS lat, ST_X(gps::geometry) AS lng
+      FROM "VerificationStep" WHERE "campaignId" = ${campaign.id} AND step = 4`;
+    expect(gps).toEqual([{ lat: evidence.lat, lng: evidence.lng }]);
+    await api.post(`/campaigns/${campaign.id}/transition`).set('Authorization', admin.header)
+      .send({ to: 'FIELD_VERIFIED' }).expect(201);
+  }, 60_000);
+
   it('requires a verified university contract and reserves payouts for universities', async () => {
     const applicant = await auth(['BENEFICIARY']);
     const reviewer = await auth(['COMMISSION']);

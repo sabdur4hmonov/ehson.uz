@@ -23,6 +23,8 @@ Ehtiyojmandlarning arizalari tekshiriladi va tasdiqlangan e’lonlar shoshilinch
 
 Node.js 22 yoki yangi versiya, Corepack yoki pnpm 10.17.1, Docker Desktop va Flutter 3.47 stable yoki yangi versiya kerak. Android uchun Android SDK va emulyator, iOS uchun macOS va Xcode kerak.
 
+Toza nusxani tekshirishda repozitoriyni alohida katalogga klonlang. Masalan, uni amaldagi nusxa yoniga qo‘ying va buyruqlarni klon ildizidan bajaring.
+
 1. Repo ildizida pnpm’ni yoqing va bog‘liqliklarni o‘rnating.
 
    ```powershell
@@ -98,6 +100,10 @@ API sozlamasida `KHATM_PART_HOLD_HOURS` band muddatini belgilaydi. `KHATM_READIN
 Mobil ilovaning «Ehson» bo‘limidan ochiq homiylik profillari, oylik sinov obunalari, choraklik hisobotlar va fondga yuborilgan so‘rovlar ochiladi. `/docs` dagi `orphan-profiles` va `sponsorships` bo‘limlarida fond xodimlarining API amallari ko‘rsatilgan. Administrator xodimni fondga biriktiradi, fond a’zolari bolaga oid yopiq hujjat va hisobotlar bilan ishlaydi. Oylik to‘lov adapteri mahalliy sinov ma’lumotlaridan foydalanadi.
 
 Talaba arizasi uchun mobil ilovada «Talaba kontrakti» tanlanadi va universitet kontrakti yuklanadi. Admin panelida shu toifadagi arizalarga universitet oluvchisi biriktiriladi.
+
+## Ko‘ngillilar
+
+Mobil ilovada «Yana» bo‘limidan ko‘ngilli profili ochiladi. MyID tasdiqlangach hudud va ko‘nikmalar tanlanadi. Administrator profilni tasdiqlaydi va `/docs` dagi `volunteers` amallari orqali joyida tekshiruvni biriktiradi. Hisobot yuborilganda qurilma joylashuvi va server vaqti qayd etiladi. Administrator dalilni tasdiqlagach to‘rtinchi bosqich belgilanadi va xizmat daqiqalari hisobga olinadi.
 
 ## Tekshiruv
 

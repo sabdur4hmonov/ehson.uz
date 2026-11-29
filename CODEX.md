@@ -84,7 +84,7 @@ flutter run --dart-define=API_URL=http://10.0.2.2:3001 --dart-define=MOCK_MYID=t
 
 ### M6 — finish (state: API/web/admin run locally, 11 Flutter tests, lockfiles exist)
 - [x] Commit and push everything done so far (see blocker handling if git is denied).
-- [ ] Clean-clone test: clone into a temp folder, follow README only, everything starts. Fix README gaps.
+- [x] Clean-clone test: clone into a temp folder, follow README only, everything starts. Fix README gaps.
 - [ ] Mobile verification without emulator if disk is short: `flutter build apk --debug` succeeds; add integration-style widget tests for home, prayer, charity feed, zakat.
 - [x] District coverage: resolve the open districts listed in STATUS using open-licensed sources only; keep the "unverified" list for the rest.
 
@@ -105,7 +105,7 @@ flutter run --dart-define=API_URL=http://10.0.2.2:3001 --dart-define=MOCK_MYID=t
 - [x] Campaign category `STUDENT_CONTRACT`, payee type `UNIVERSITY`, required university contract document, payout only to university.
 
 ### M10 — Ko'ngillilar va Hashar
-- [ ] Volunteer profiles (MyID, skills, area, rating, hours); field-visit tasks with GPS+time stamp reports feeding verification step 4.
+- [x] Volunteer profiles (MyID, skills, area, rating, hours); field-visit tasks with GPS+time stamp reports feeding verification step 4.
 - [ ] `HasharEvent` (location, time, slots, skills, organizer), RSVP, GPS check-in, hours, certificate PDF. Mobile map/list, admin moderation.
 
 ### M11 — Ibodat kengaytmasi

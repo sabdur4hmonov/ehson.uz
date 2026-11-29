@@ -11,15 +11,11 @@ import { CurrentActor, Public, Roles } from './auth';
 import { Actor, audit, Clock, Database } from './core';
 import { UploadDto } from './dto';
 import { orphanNeeds, orphanPublicFields, requireFundStaff, requireStaffProfile } from './orphan-policy';
+import { regions } from './regions';
 import { Storage } from './storage';
 import { SponsorshipsController, Sponsorships, RecurringPaymentProvider, MockRecurringPaymentProvider } from './sponsorships';
 
 const ageRanges = ['AGE_0_5', 'AGE_6_12', 'AGE_13_17'] satisfies OrphanAgeRange[];
-const regions = [
-  'KARAKALPAKSTAN', 'ANDIJON', 'BUXORO', 'FARGONA', 'JIZZAX', 'NAMANGAN',
-  'NAVOIY', 'QASHQADARYO', 'SAMARQAND', 'SIRDARYO', 'SURXONDARYO',
-  'TOSHKENT', 'TOSHKENT_SHAHRI', 'XORAZM',
-];
 
 class AssignFundStaffDto {
   @ApiProperty() @IsUUID() fundId!: string;

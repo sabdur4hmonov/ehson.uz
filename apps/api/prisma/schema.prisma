@@ -121,6 +121,7 @@ model User {
   khatmNotices KhatmNotice[]
   fundAssignments FundStaff[]
   sponsorships Sponsorship[]
+  volunteer VolunteerProfile?
 }
 
 model Fund {
@@ -310,6 +311,7 @@ model Campaign {
   payouts Payout[]
   reports Report[]
   telegramPublications TelegramPublication[]
+  fieldVisits FieldVisit[]
   @@index([state, deadline])
   @@index([announcedAt])
 }
@@ -412,6 +414,59 @@ model VerificationStep {
   gps Unsupported("geography(Point,4326)")?
   createdAt DateTime @default(now())
   @@unique([campaignId, step])
+}
+
+enum VolunteerSkill {
+  FIELD_VISIT
+  FIRST_AID
+  LOGISTICS
+  EVENT_SUPPORT
+}
+
+enum VolunteerStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+}
+
+enum FieldVisitStatus {
+  ASSIGNED
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
+
+model VolunteerProfile {
+  userId String @id
+  user User @relation(fields: [userId], references: [id])
+  region String
+  skills VolunteerSkill[]
+  status VolunteerStatus @default(PENDING)
+  serviceMinutes Int @default(0)
+  ratingTotal Int @default(0)
+  ratingCount Int @default(0)
+  createdAt DateTime @default(now())
+  fieldVisits FieldVisit[]
+  @@index([status, region])
+}
+
+model FieldVisit {
+  id String @id @default(uuid())
+  campaignId String
+  campaign Campaign @relation(fields: [campaignId], references: [id])
+  volunteerId String
+  volunteer VolunteerProfile @relation(fields: [volunteerId], references: [userId])
+  status FieldVisitStatus @default(ASSIGNED)
+  assignedAt DateTime @default(now())
+  submittedAt DateTime?
+  reviewedAt DateTime?
+  latitude Float?
+  longitude Float?
+  note String?
+  serviceMinutes Int?
+  rating Int?
+  @@index([campaignId, status])
+  @@index([volunteerId, status])
 }
 
 model CommissionVote {

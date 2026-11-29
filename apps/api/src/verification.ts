@@ -98,6 +98,9 @@ class VerificationService {
       requireIndependentReviewer(campaign, actor.id);
       if (!stepStates[dto.step].includes(campaign.state))
         throw new ConflictException('STEP_OUT_OF_ORDER');
+      if (dto.step === 4 && await tx.fieldVisit.count({ where: {
+        campaignId: id, status: { in: ['ASSIGNED', 'SUBMITTED', 'APPROVED'] },
+      } })) throw new ConflictException('FIELD_VISIT_REVIEW_REQUIRED');
       if (
         dto.step === 3 &&
         dto.result &&
