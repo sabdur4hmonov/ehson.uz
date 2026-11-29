@@ -16,6 +16,7 @@ import 'features/khatm/khatm_page.dart';
 import 'features/mosques/mosques.dart';
 import 'features/prayer/prayer_page.dart';
 import 'features/prayer/prayer_config.dart';
+import 'features/ramadan/ramadan_page.dart';
 import 'features/settings/settings_page.dart';
 import 'features/sponsorship/sponsorship_page.dart';
 import 'features/volunteers/volunteer_page.dart';
@@ -46,6 +47,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/sponsorship', builder: (_, _) => const SponsorshipPage()),
       GoRoute(path: '/volunteers', builder: (_, _) => const VolunteerPage()),
       GoRoute(path: '/hashar', builder: (_, _) => const HasharPage()),
+      GoRoute(path: '/ramadan', builder: (_, _) => const RamadanPage()),
       GoRoute(path: '/xatm', builder: (_, _) => const KhatmPage()),
       GoRoute(path: '/xatm/create', builder: (_, _) => const CreateKhatmPage()),
       GoRoute(
@@ -61,7 +63,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: 'donate',
-            builder: (_, state) => DonatePage(state.pathParameters['id']!),
+            builder: (_, state) => DonatePage(
+              state.pathParameters['id']!,
+              fitrAmount: state.uri.queryParameters['fitr'],
+            ),
           ),
         ],
       ),
@@ -184,6 +189,19 @@ class _ReminderLifecycleState extends ConsumerState<ReminderLifecycle>
       }
       if (minutes != null && mounted) {
         await syncDhikrReminder(minutes, ref.read(audible), copy);
+      }
+      if (mounted && ref.read(ramadanAlerts)) {
+        ref.invalidate(ramadanSeasonProvider);
+        final season = await ref.read(ramadanSeasonProvider.future);
+        if (!mounted) return;
+        await ref.read(citiesProvider.future);
+        if (!mounted) return;
+        await syncRamadanReminders(
+          ref.read(currentCity),
+          season,
+          ref.read(audible),
+          copy,
+        );
       }
     } catch (_) {
       // An unavailable notification service should not prevent navigation or offline prayer times.

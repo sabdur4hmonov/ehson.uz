@@ -2,6 +2,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../features/prayer/prayer_config.dart';
+import '../features/ramadan/ramadan_calendar.dart';
 import 'i18n.dart';
 
 final notifications = FlutterLocalNotificationsPlugin();
@@ -110,4 +111,49 @@ Future<void> syncDhikrReminder(int? minutes, bool sound, Copy copy) async {
     androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
     matchDateTimeComponents: DateTimeComponents.time,
   );
+}
+
+Future<void> syncRamadanReminders(
+  City city,
+  RamadanSeason? season,
+  bool sound,
+  Copy copy,
+) async {
+  final now = tz.TZDateTime.now(uzbekistan);
+  for (final item in await notifications.pendingNotificationRequests()) {
+    if (item.id >= 300 && item.id < 312) await notifications.cancel(item.id);
+  }
+  if (season == null) return;
+
+  final calendars = <int, OfficialTimetable>{};
+  for (var offset = 0; offset < 6; offset++) {
+    final date = tz.TZDateTime(
+      uzbekistan,
+      now.year,
+      now.month,
+      now.day + offset,
+    );
+    if (!season.contains(season.fastingDay(date) + 1)) continue;
+    final calendar = calendars[date.year] ??= await loadTimetable(
+      city.id,
+      date.year,
+    );
+    final times = prayerSchedule(city, date, calendar);
+    final slots = [
+      (300 + offset * 2, 'ramadanTaroveh', times['isha']!),
+      if (season.isEveningInLastTen(date))
+        (301 + offset * 2, 'ramadanLastNights', times['maghrib']!),
+    ];
+    for (final (id, title, at) in slots) {
+      if (!at.isAfter(now)) continue;
+      await notifications.zonedSchedule(
+        id,
+        copy[title],
+        copy['ramadan'],
+        at,
+        _details(copy, sound),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      );
+    }
+  }
 }

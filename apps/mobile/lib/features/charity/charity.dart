@@ -342,19 +342,33 @@ class CampaignPage extends ConsumerWidget {
 }
 
 class DonatePage extends ConsumerStatefulWidget {
-  const DonatePage(this.id, {super.key});
+  const DonatePage(this.id, {this.fitrAmount, super.key});
   final String id;
+  final String? fitrAmount;
 
   @override
   ConsumerState<DonatePage> createState() => _DonatePageState();
 }
 
 class _DonatePageState extends ConsumerState<DonatePage> {
-  final amount = TextEditingController();
+  late final amount = TextEditingController();
   String type = 'SADAQA';
   bool anonymous = true;
   bool busy = false;
   String? error;
+
+  @override
+  void initState() {
+    super.initState();
+    final preset = widget.fitrAmount ?? '';
+    if (!RegExp(r'^\d{1,16}$').hasMatch(preset)) return;
+    final tiyin = BigInt.parse(preset);
+    if (tiyin < BigInt.from(100000)) return;
+    final units = BigInt.from(100);
+    final fraction = (tiyin % units).toString().padLeft(2, '0');
+    amount.text = '${tiyin ~/ units}.$fraction';
+    type = 'FITR';
+  }
 
   @override
   void dispose() {

@@ -107,6 +107,12 @@ Mobil ilovada «Yana» bo‘limidan ko‘ngilli profili ochiladi. MyID tasdiqlan
 
 Admin panelidagi «Hashar» bo‘limida tadbir yaratiladi. Uni boshqa administrator e’lon qiladi. Mobil ilovada ro‘yxat va xarita, bo‘sh joylar, qatnashish arizasi, GPS orqali kelish va yakunlash hamda shaxsiy PDF sertifikat mavjud.
 
+## Ramazon
+
+API sozlamasida tasdiqlangan birinchi ro‘za sanasini `RAMADAN_START_ON` (`YYYY-MM-DD`) va kunlar sonini `RAMADAN_DAYS` (`29` yoki `30`) bilan kiriting. Fitr ehsoni uchun `RAMADAN_FITR_AMOUNT_TIYIN` ga yilning tasdiqlangan miqdorini, `RAMADAN_FITR_CAMPAIGN_ID` ga mablag‘ yig‘ayotgan fond e’loni ID sini yozing.
+
+Mobil «Namoz» bo‘limidagi Ramazon sahifasi saqlangan taqvim bilan oflayn ishlaydi. Saharlik va iftor hisobida tanlangan shahar namoz vaqtlari ishlatiladi. Ro‘za belgilari qurilmada saqlanadi. Fitr tugmasi to‘lov shaklini belgilangan miqdor bilan ochadi.
+
 ## Tekshiruv
 
 ```powershell

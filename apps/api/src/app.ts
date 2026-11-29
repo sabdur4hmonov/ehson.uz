@@ -12,6 +12,7 @@ import { KhatmsModule } from './khatms';
 import { MosquesModule } from './mosques';
 import { OrphansModule } from './orphans';
 import { PayoutsModule } from './payouts';
+import { RamadanModule } from './ramadan';
 import { ReportsModule } from './reports';
 import { StorageModule } from './storage';
 import { TelegramModule } from './telegram';
@@ -34,6 +35,7 @@ import { ZakatModule } from './zakat';
     HasharModule,
     TelegramModule,
     PayoutsModule,
+    RamadanModule,
     ReportsModule,
     MosquesModule,
     OrphansModule,

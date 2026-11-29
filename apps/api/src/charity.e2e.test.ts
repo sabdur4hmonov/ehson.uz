@@ -221,6 +221,39 @@ const fakeId = randomUUID();
     } });
   }
 
+  it('uses the configured annual fitr amount only for an open campaign in Ramadan', async () => {
+    const api = request(app.getHttpServer());
+    const donor = await auth(['BENEFICIARY']);
+    const fund = await fixtureFund();
+    const campaign = await db.campaign.create({ data: {
+      beneficiaryId: donor.id, fundId: fund.id, title: 'Fixture fitr campaign', purpose: 'Fixture purpose',
+      region: 'Test', category: 'FOOD', riskLevel: 'OTHER', targetTiyin: 3000000n,
+      deadline: new Date(+clock + 10 * DAY_MS), state: 'COLLECTING',
+    } });
+    const keys = ['RAMADAN_START_ON', 'RAMADAN_DAYS', 'RAMADAN_FITR_CAMPAIGN_ID', 'RAMADAN_FITR_AMOUNT_TIYIN'] as const;
+    const before = keys.map((key) => process.env[key]);
+    try {
+      process.env.RAMADAN_START_ON = '2026-02-30';
+      process.env.RAMADAN_DAYS = '29';
+      await api.get('/worship/ramadan').expect(200, { season: null });
+      const startsOn = new Date(+clock + 5 * 60 * 60_000).toISOString().slice(0, 10);
+      process.env.RAMADAN_START_ON = startsOn;
+      process.env.RAMADAN_FITR_CAMPAIGN_ID = campaign.id;
+      process.env.RAMADAN_FITR_AMOUNT_TIYIN = '500125';
+      await api.get('/worship/ramadan').expect(200, {
+        season: { startsOn, days: 29, fitr: { campaignId: campaign.id, amountTiyin: '500125' } },
+      });
+      await db.campaign.update({ where: { id: campaign.id }, data: { state: 'CLOSED' } });
+      await api.get('/worship/ramadan').expect(200, { season: { startsOn, days: 29, fitr: null } });
+    } finally {
+      for (const [index, key] of keys.entries()) {
+        const value = before[index];
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
+    }
+  });
+
   it('accepts GPS evidence from an assigned MyID volunteer and credits hours after independent approval', async () => {
     const applicant = await auth(['BENEFICIARY']);
     const volunteer = await auth(['DONOR', 'ADMIN']);

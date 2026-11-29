@@ -110,6 +110,7 @@ Homiy oylik obunani boshqaradi va fondning choraklik xarajat hisobotini ko‘rad
 - Azon ovozi bilan eslatma, har namoz uchun alohida sozlash
 - Qibla kompasi
 - Ramazon taqvimi: saharlik / iftorlik
+- **Ramazon rejimi:** tanlangan shaharning bomdod va shom vaqtiga qarab saharlik va iftor sanaladi. Ro‘za belgilari telefonning o‘zida saqlanadi. Taroveh va oxirgi o‘n tun eslatmalari ixtiyoriy. Yil uchun tasdiqlangan fitr miqdori to‘lov shakliga kiritiladi.
 - Hijriy kalendar, muhim kunlar
 - Vidjet (bosh ekranda keyingi namozgacha vaqt)
 
