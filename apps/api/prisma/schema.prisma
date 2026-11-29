@@ -122,6 +122,7 @@ model User {
   fundAssignments FundStaff[]
   sponsorships Sponsorship[]
   volunteer VolunteerProfile?
+  organizedHashars HasharEvent[]
 }
 
 model Fund {
@@ -447,6 +448,7 @@ model VolunteerProfile {
   ratingCount Int @default(0)
   createdAt DateTime @default(now())
   fieldVisits FieldVisit[]
+  hasharAttendance HasharAttendance[]
   @@index([status, region])
 }
 
@@ -466,6 +468,54 @@ model FieldVisit {
   serviceMinutes Int?
   rating Int?
   @@index([campaignId, status])
+  @@index([volunteerId, status])
+}
+
+enum HasharStatus {
+  DRAFT
+  PUBLISHED
+  REJECTED
+  CANCELLED
+}
+
+enum HasharAttendanceStatus {
+  RSVP
+  WITHDRAWN
+  CHECKED_IN
+  COMPLETED
+}
+
+model HasharEvent {
+  id String @id @default(uuid())
+  organizerId String
+  organizer User @relation(fields: [organizerId], references: [id])
+  organizerName String
+  title String
+  description String
+  locationName String
+  latitude Float
+  longitude Float
+  startsAt DateTime
+  endsAt DateTime
+  slots Int
+  requiredSkills VolunteerSkill[]
+  status HasharStatus @default(DRAFT)
+  createdAt DateTime @default(now())
+  attendance HasharAttendance[]
+  @@index([status, startsAt])
+}
+
+model HasharAttendance {
+  eventId String
+  event HasharEvent @relation(fields: [eventId], references: [id])
+  volunteerId String
+  volunteer VolunteerProfile @relation(fields: [volunteerId], references: [userId])
+  status HasharAttendanceStatus @default(RSVP)
+  checkedInAt DateTime?
+  checkedOutAt DateTime?
+  serviceMinutes Int?
+  @@id([eventId, volunteerId])
+  @@index([eventId, status])
   @@index([volunteerId, status])
 }
 

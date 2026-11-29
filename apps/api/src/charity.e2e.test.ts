@@ -4,6 +4,7 @@ import type { INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import { DAY_MS, type Role } from '@ehson/shared';
+import { PDFDocument } from 'pdf-lib';
 import request from 'supertest';
 import { AppModule } from './app';
 import { CampaignService } from './campaigns';
@@ -273,6 +274,71 @@ const fakeId = randomUUID();
     expect(gps).toEqual([{ lat: evidence.lat, lng: evidence.lng }]);
     await api.post(`/campaigns/${campaign.id}/transition`).set('Authorization', admin.header)
       .send({ to: 'FIELD_VERIFIED' }).expect(201);
+  }, 60_000);
+
+  it('moderates Hashar events, enforces capacity and geofence, and issues a private certificate', async () => {
+    const organizer = await auth(['ADMIN']);
+    const moderator = await auth(['ADMIN']);
+    const first = await auth(['VOLUNTEER']);
+    const second = await auth(['VOLUNTEER']);
+    const missingSkill = await auth(['VOLUNTEER']);
+    await db.volunteerProfile.createMany({ data: [first, second, missingSkill].map(({ id }) => ({
+      userId: id, status: 'ACTIVE', region: 'TOSHKENT',
+      skills: id === missingSkill.id ? ['LOGISTICS'] : ['EVENT_SUPPORT'],
+    })) });
+    const api = request(app.getHttpServer());
+    const previousClock = clock;
+    const starts = new Date(+clock + DAY_MS);
+    const time = { startsAt: starts.toISOString(), endsAt: new Date(+starts + 60 * 60_000).toISOString() };
+    const geo = { lat: 41.3, lng: 69.2 };
+    const created = await api.post('/hashar').set('Authorization', organizer.header).send({
+      title: 'Fixture event', description: 'Fixture Hashar', organizerName: 'Fixture group',
+      locationName: 'Fixture location', slots: 1, requiredSkills: ['EVENT_SUPPORT'], ...geo, ...time,
+    }).expect(201);
+    const id = String(created.body.id);
+    const path = '/hashar/' + id;
+    await api.get(path).expect(404);
+    const moderate = (header: string) => api.patch('/hashar/staff/' + id).set('Authorization', header).send({ status: 'PUBLISHED' });
+    await moderate(organizer.header).expect(403);
+    await moderate(moderator.header).expect(200);
+    const published = await api.get(path).expect(200);
+    expect(published.body).not.toHaveProperty('organizerId');
+    const register = (header: string) => api.post(path + '/rsvp').set('Authorization', header);
+    await register(missingSkill.header).expect(403, { code: 'HASHAR_SKILLS_REQUIRED' });
+    const outcomes = await Promise.all([register(first.header), register(second.header)]);
+    expect(outcomes.map((outcome) => outcome.status).sort()).toEqual([201, 409]);
+    const [participant, outsider] = outcomes[0].status === 201 ? [first, second] : [second, first];
+    await register(participant.header).expect(201);
+    await api.post(path + '/withdraw').set('Authorization', participant.header).expect(201);
+    await register(participant.header).expect(201);
+    const point = { ...geo, accuracy: 12 };
+    const check = (action: 'check-in' | 'check-out', point: object, header = participant.header) =>
+      api.post(path + '/' + action).set('Authorization', header).send(point);
+    await check('check-in', point).expect(409);
+    await api.get(path + '/certificate').set('Authorization', participant.header).expect(404);
+    try {
+      clock = starts;
+      await check('check-in', point, outsider.header).expect(404);
+      await check('check-in', { ...point, lat: 41.31 }).expect(403, { code: 'HASHAR_OUTSIDE_LOCATION' });
+      await check('check-in', { ...point, accuracy: 200 }).expect(400);
+      await check('check-in', point).expect(201);
+      await check('check-out', point).expect(409);
+      clock = new Date(+starts + 35 * 60_000);
+      const done = await check('check-out', point).expect(201);
+      expect(done.body).toMatchObject({ status: 'COMPLETED', serviceMinutes: 35 });
+      await check('check-out', point).expect(201);
+      const profile = await api.get('/volunteers/me').set('Authorization', participant.header).expect(200);
+      expect(profile.body.profile.serviceMinutes).toBe(35);
+      await api.get(path + '/certificate').set('Authorization', outsider.header).expect(404);
+      const certificate = await api.get(path + '/certificate').set('Authorization', participant.header)
+        .query({ locale: 'uz-Cyrl' }).responseType('blob').expect('Content-Type', /application\/pdf/).expect(200);
+      expect(certificate.headers['cache-control']).toContain('no-store');
+      const pdf = await PDFDocument.load(certificate.body as Buffer);
+      expect(pdf.getPageCount()).toBe(1);
+      expect(pdf.getTitle()).toBe('Иштирок сертификати');
+    } finally {
+      clock = previousClock;
+    }
   }, 60_000);
 
   it('requires a verified university contract and reserves payouts for universities', async () => {

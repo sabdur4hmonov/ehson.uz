@@ -11,6 +11,7 @@ import 'core/store.dart';
 import 'features/charity/application_page.dart';
 import 'features/charity/charity.dart';
 import 'features/dhikr/dhikr.dart';
+import 'features/hashar/hashar_page.dart';
 import 'features/khatm/khatm_page.dart';
 import 'features/mosques/mosques.dart';
 import 'features/prayer/prayer_page.dart';
@@ -44,6 +45,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/application', builder: (_, _) => const ApplicationPage()),
       GoRoute(path: '/sponsorship', builder: (_, _) => const SponsorshipPage()),
       GoRoute(path: '/volunteers', builder: (_, _) => const VolunteerPage()),
+      GoRoute(path: '/hashar', builder: (_, _) => const HasharPage()),
       GoRoute(path: '/xatm', builder: (_, _) => const KhatmPage()),
       GoRoute(path: '/xatm/create', builder: (_, _) => const CreateKhatmPage()),
       GoRoute(

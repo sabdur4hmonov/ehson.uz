@@ -247,6 +247,50 @@ void main() {
     expect(fixture.get('/orphans'), isNull);
   });
 
+  testWidgets('more opens the public Hashar schedule', (tester) async {
+    final starts = DateTime.now().toUtc().add(const Duration(days: 1));
+    await launch(
+      tester,
+      request: (request, handler) {
+        if (request.path == '/campaigns') {
+          resolveFeed(request, handler);
+          return;
+        }
+        expect(request.path, '/hashar');
+        handler.resolve(
+          Response(
+            requestOptions: request,
+            data: [
+              {
+                'id': 'hashar-fixture',
+                'title': 'Fixture Hashar',
+                'description': 'Fixture event description',
+                'locationName': 'Fixture place',
+                'organizerName': 'Fixture organizer',
+                'startsAt': starts.toIso8601String(),
+                'endsAt': starts
+                    .add(const Duration(hours: 1))
+                    .toIso8601String(),
+                'latitude': 41.3,
+                'longitude': 69.2,
+                'slots': 10,
+                'requiredSkills': ['EVENT_SUPPORT'],
+                '_count': {'attendance': 2},
+              },
+            ],
+          ),
+        );
+      },
+    );
+    await tester.tap(find.widgetWithText(NavigationDestination, copy['more']));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(copy['hashar']));
+    await tester.pumpAndSettle();
+    expect(find.text('Fixture Hashar'), findsOneWidget);
+    expect(find.text('${copy['hasharAvailable']} · 8'), findsOneWidget);
+    expect(find.text(copy['hasharMap']), findsOneWidget);
+  });
+
   testWidgets('tasbih increments and resets', (tester) async {
     await tester.pumpWidget(view(const Tasbih()));
     await tester.pumpAndSettle();

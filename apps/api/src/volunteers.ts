@@ -45,7 +45,7 @@ import {
 import { PointDto } from './dto';
 import { regions } from './regions';
 
-const skills = [
+export const volunteerSkills = [
   'FIELD_VISIT',
   'FIRST_AID',
   'LOGISTICS',
@@ -68,12 +68,12 @@ export async function requireActiveVolunteer(
 
 class VolunteerProfileDto {
   @ApiProperty({ enum: regions }) @IsIn(regions) region!: string;
-  @ApiProperty({ enum: skills, isArray: true })
+  @ApiProperty({ enum: volunteerSkills, isArray: true })
   @IsArray()
   @ArrayMinSize(1)
-  @ArrayMaxSize(skills.length)
+  @ArrayMaxSize(volunteerSkills.length)
   @ArrayUnique()
-  @IsIn(skills, { each: true })
+  @IsIn(volunteerSkills, { each: true })
   skills!: VolunteerSkill[];
 }
 

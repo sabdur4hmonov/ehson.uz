@@ -88,6 +88,18 @@ class Api {
     return (await dio.get<T>(path, options: options)).data as T;
   });
 
+  Future<List<int>> privateDownload(
+    String path, {
+    Map<String, String>? query,
+  }) => _withSession((options) async {
+    final response = await dio.get<List<int>>(
+      path,
+      queryParameters: query,
+      options: options.copyWith(responseType: ResponseType.bytes),
+    );
+    return response.data!;
+  });
+
   Future<T> _withSession<T>(Future<T> Function(Options) request) async {
     try {
       return await request(_options(_access));

@@ -205,6 +205,7 @@ G'oya: ko'chada yordam kerak bo'lsa — tugma bosiladi, yaqin atrofdagi ehson.uz
 - Soatlar hisobi va sertifikat (rezyume uchun foydali)
 - Reyting va ishonch darajasi
 - Mobil ilovada MyID orqali tasdiqlangan foydalanuvchi ko‘nikma va hududini tanlaydi. Administrator ko‘ngillini tasdiqlaydi, arizaga biriktiradi va GPS hamda server vaqti bilan yuborilgan hisobotni tekshiradi. Tasdiqlangan hisobot arizadagi to‘rtinchi bosqichga, xizmat daqiqalari va baho ko‘ngilli profiliga yoziladi.
+- **Hashar:** tadbir joyi, vaqti, tashkilotchisi, joylar soni va kerakli ko‘nikmalar qayd etiladi. Administrator e’lonni moderatsiya qiladi. Ko‘ngilli mobil ro‘yxat yoki xaritadan tadbirni topib, joy band qiladi. Kelish va yakunlash tasdiqlangach xizmat vaqti hisoblanadi va PDF sertifikat ochiladi.
 
 ### C3. Qon donorligi 🔵
 

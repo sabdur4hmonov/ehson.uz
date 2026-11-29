@@ -53,6 +53,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
                 <>
                   <Link href="/payouts">{text('payouts')}</Link>
                   <Link href="/mosques">{text('mosques')}</Link>
+                  <Link href="/hashar">{text('hashar')}</Link>
                   <Link href="/funds">{text('funds')}</Link>
                   <Link href="/payees">{text('payees')}</Link>
                   <Link href="/donations">{text('unallocated')}</Link>

@@ -6,6 +6,7 @@ import { AuthGuard, AuthModule } from './auth';
 import { CampaignsModule } from './campaigns';
 import { CoreModule } from './core';
 import { DonationsModule } from './donations';
+import { HasharModule } from './hashar';
 import { JobsModule } from './jobs';
 import { KhatmsModule } from './khatms';
 import { MosquesModule } from './mosques';
@@ -30,6 +31,7 @@ import { ZakatModule } from './zakat';
     VerificationModule,
     VolunteersModule,
     DonationsModule,
+    HasharModule,
     TelegramModule,
     PayoutsModule,
     ReportsModule,

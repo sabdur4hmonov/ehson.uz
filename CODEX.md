@@ -82,7 +82,7 @@ flutter run --dart-define=API_URL=http://10.0.2.2:3001 --dart-define=MOCK_MYID=t
 
 ## 7. Backlog
 
-### M6 — finish (state: API/web/admin run locally, 11 Flutter tests, lockfiles exist)
+### M6 — finish (state: API/web/admin run locally, 12 Flutter tests, lockfiles exist)
 - [x] Commit and push everything done so far (see blocker handling if git is denied).
 - [x] Clean-clone test: clone into a temp folder, follow README only, everything starts. Fix README gaps.
 - [ ] Mobile verification without emulator if disk is short: `flutter build apk --debug` succeeds; add integration-style widget tests for home, prayer, charity feed, zakat.
@@ -106,7 +106,7 @@ flutter run --dart-define=API_URL=http://10.0.2.2:3001 --dart-define=MOCK_MYID=t
 
 ### M10 — Ko'ngillilar va Hashar
 - [x] Volunteer profiles (MyID, skills, area, rating, hours); field-visit tasks with GPS+time stamp reports feeding verification step 4.
-- [ ] `HasharEvent` (location, time, slots, skills, organizer), RSVP, GPS check-in, hours, certificate PDF. Mobile map/list, admin moderation.
+- [x] `HasharEvent` (location, time, slots, skills, organizer), RSVP, GPS check-in, hours, certificate PDF. Mobile map/list, admin moderation.
 
 ### M11 — Ibodat kengaytmasi
 - [ ] Ramazon mode: fasting tracker, saharlik/iftorlik countdown, taroveh + last-10-nights reminders, one-tap fitr sadaqa (yearly amount configurable).

@@ -105,6 +105,8 @@ Talaba arizasi uchun mobil ilovada «Talaba kontrakti» tanlanadi va universitet
 
 Mobil ilovada «Yana» bo‘limidan ko‘ngilli profili ochiladi. MyID tasdiqlangach hudud va ko‘nikmalar tanlanadi. Administrator profilni tasdiqlaydi va `/docs` dagi `volunteers` amallari orqali joyida tekshiruvni biriktiradi. Hisobot yuborilganda qurilma joylashuvi va server vaqti qayd etiladi. Administrator dalilni tasdiqlagach to‘rtinchi bosqich belgilanadi va xizmat daqiqalari hisobga olinadi.
 
+Admin panelidagi «Hashar» bo‘limida tadbir yaratiladi. Uni boshqa administrator e’lon qiladi. Mobil ilovada ro‘yxat va xarita, bo‘sh joylar, qatnashish arizasi, GPS orqali kelish va yakunlash hamda shaxsiy PDF sertifikat mavjud.
+
 ## Tekshiruv
 
 ```powershell

@@ -58,6 +58,11 @@ class SettingsPage extends ConsumerWidget {
           onTap: () => context.push('/volunteers'),
         ),
         ListTile(
+          leading: const Icon(Icons.event_available_outlined),
+          title: Text(copy['hashar']),
+          onTap: () => context.push('/hashar'),
+        ),
+        ListTile(
           leading: const Icon(Icons.person_outline),
           title: Text(copy[authenticated ? 'signOut' : 'signIn']),
           onTap: () async {
