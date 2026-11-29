@@ -1,0 +1,290 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'core/i18n.dart';
+import 'core/reminders.dart';
+import 'core/store.dart';
+import 'features/charity/application_page.dart';
+import 'features/charity/charity.dart';
+import 'features/dhikr/dhikr.dart';
+import 'features/khatm/khatm_page.dart';
+import 'features/mosques/mosques.dart';
+import 'features/prayer/prayer_page.dart';
+import 'features/prayer/prayer_config.dart';
+import 'features/settings/settings_page.dart';
+import 'features/zakat/zakat_page.dart';
+
+const navigation = ['home', 'prayer', 'charity', 'dhikr', 'more'];
+const paths = ['/', '/prayer', '/charity', '/dhikr', '/more'];
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final router = GoRouter(
+    routes: [
+      ShellRoute(
+        builder: (context, state, child) => MainShell(state.uri.path, child),
+        routes: [
+          GoRoute(path: '/', builder: (_, _) => const HomePage()),
+          GoRoute(path: '/prayer', builder: (_, _) => const PrayerPage()),
+          GoRoute(path: '/charity', builder: (_, _) => const CharityPage()),
+          GoRoute(path: '/dhikr', builder: (_, _) => const DhikrPage()),
+          GoRoute(path: '/more', builder: (_, _) => const SettingsPage()),
+        ],
+      ),
+      GoRoute(path: '/qibla', builder: (_, _) => const QiblaPage()),
+      GoRoute(path: '/reminders', builder: (_, _) => const RemindersPage()),
+      GoRoute(path: '/zakat', builder: (_, _) => const ZakatPage()),
+      GoRoute(path: '/mosques', builder: (_, _) => const MosquesPage()),
+      GoRoute(path: '/login', builder: (_, _) => const LoginPage()),
+      GoRoute(path: '/application', builder: (_, _) => const ApplicationPage()),
+      GoRoute(path: '/xatm', builder: (_, _) => const KhatmPage()),
+      GoRoute(path: '/xatm/create', builder: (_, _) => const CreateKhatmPage()),
+      GoRoute(
+        path: '/xatm/:id',
+        builder: (_, state) => KhatmDetailPage((
+          id: state.pathParameters['id']!,
+          invite: state.uri.queryParameters['invite'],
+        )),
+      ),
+      GoRoute(
+        path: '/campaign/:id',
+        builder: (_, state) => CampaignPage(state.pathParameters['id']!),
+        routes: [
+          GoRoute(
+            path: 'donate',
+            builder: (_, state) => DonatePage(state.pathParameters['id']!),
+          ),
+        ],
+      ),
+    ],
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});
+
+class EhsonApp extends ConsumerWidget {
+  const EhsonApp({super.key, this.copyDelegate = Copy.delegate});
+
+  final LocalizationsDelegate<Copy> copyDelegate;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tag = ref.watch(language);
+    final locale = tag == 'ru'
+        ? russian
+        : tag == 'uz-Cyrl'
+        ? cyrillic
+        : latin;
+    final size = ref.watch(fontSize);
+    return MaterialApp.router(
+      title: 'ehson.uz',
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff1b6a4a)),
+        scaffoldBackgroundColor: const Color(0xfff6faf7),
+        useMaterial3: true,
+        inputDecorationTheme: const InputDecorationTheme(
+          border: OutlineInputBorder(),
+        ),
+      ),
+      routerConfig: ref.watch(routerProvider),
+      locale: locale,
+      supportedLocales: supportedLocales,
+      localizationsDelegates: [
+        copyDelegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+      builder: (context, child) {
+        final media = MediaQuery.of(context);
+        final factor = [1.0, 1.15, 1.3][size.clamp(0, 2).toInt()];
+        return MediaQuery(
+          data: media.copyWith(
+            textScaler: _ScaledText(media.textScaler, factor),
+          ),
+          child: ReminderLifecycle(child: child ?? const SizedBox.shrink()),
+        );
+      },
+    );
+  }
+}
+
+class _ScaledText extends TextScaler {
+  const _ScaledText(this.system, this.factor);
+  final TextScaler system;
+  final double factor;
+  @override
+  double scale(double fontSize) => system.scale(fontSize * factor);
+  @override
+  double get textScaleFactor => scale(14) / 14;
+}
+
+class ReminderLifecycle extends ConsumerStatefulWidget {
+  const ReminderLifecycle({required this.child, super.key});
+  final Widget child;
+  @override
+  ConsumerState<ReminderLifecycle> createState() => _ReminderLifecycleState();
+}
+
+class _ReminderLifecycleState extends ConsumerState<ReminderLifecycle>
+    with WidgetsBindingObserver {
+  String? previousLocale;
+  bool resyncing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final copy = Copy.of(context);
+    if (previousLocale == copy.tag) return;
+    previousLocale = copy.tag;
+    unawaited(sync(copy));
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      unawaited(sync(Copy.of(context)));
+    }
+  }
+
+  Future<void> sync(Copy copy) async {
+    if (resyncing) return;
+    resyncing = true;
+    try {
+      final alerts = ref.read(prayerAlerts).toSet();
+      final minutes = ref.read(reminderMinutes);
+      if (alerts.isNotEmpty) {
+        await ref.read(citiesProvider.future);
+        if (!mounted) return;
+        await syncPrayerReminders(
+          ref.read(currentCity),
+          alerts,
+          ref.read(audible),
+          copy,
+        );
+      }
+      if (minutes != null && mounted) {
+        await syncDhikrReminder(minutes, ref.read(audible), copy);
+      }
+    } catch (_) {
+      // An unavailable notification service should not prevent navigation or offline prayer times.
+    } finally {
+      resyncing = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+class MainShell extends StatelessWidget {
+  const MainShell(this.path, this.child, {super.key});
+  final String path;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) {
+    final copy = Copy.of(context);
+    final index = paths.indexOf(path).clamp(0, paths.length - 1).toInt();
+    const icons = [
+      Icons.home_outlined,
+      Icons.schedule,
+      Icons.volunteer_activism_outlined,
+      Icons.spa_outlined,
+      Icons.more_horiz,
+    ];
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(index == 0 ? 'ehson.uz' : copy[navigation[index]]),
+      ),
+      body: SafeArea(top: false, bottom: false, child: child),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: index,
+        onDestinationSelected: (value) => context.go(paths[value]),
+        destinations: [
+          for (var i = 0; i < icons.length; i++)
+            NavigationDestination(
+              icon: Icon(icons[i]),
+              label: copy[navigation[i]],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class HomePage extends ConsumerWidget {
+  const HomePage({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final copy = Copy.of(context);
+    const filters = (category: '', region: '', urgent: true);
+    final urgent = ref.watch(feedProvider(filters));
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        const PrayerCard(),
+        const SizedBox(height: 20),
+        Text(copy['urgent'], style: Theme.of(context).textTheme.titleLarge),
+        urgent.when(
+          loading: () => const LinearProgressIndicator(),
+          error: (_, _) => TextButton(
+            onPressed: () => ref.invalidate(feedProvider(filters)),
+            child: Text(copy['retry']),
+          ),
+          data: (items) => items.isEmpty
+              ? Text(copy['empty'])
+              : SizedBox(
+                  height: 135,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: items.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 8),
+                    itemBuilder: (_, index) =>
+                        SizedBox(width: 245, child: CampaignTile(items[index])),
+                  ),
+                ),
+        ),
+        const SizedBox(height: 16),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            OutlinedButton.icon(
+              onPressed: () => context.push('/zakat'),
+              icon: const Icon(Icons.calculate_outlined),
+              label: Text(copy['zakat']),
+            ),
+            OutlinedButton.icon(
+              onPressed: () => context.push('/mosques'),
+              icon: const Icon(Icons.map_outlined),
+              label: Text(copy['mosques']),
+            ),
+            OutlinedButton.icon(
+              onPressed: () => context.go('/dhikr'),
+              icon: const Icon(Icons.spa_outlined),
+              label: Text(copy['tasbih']),
+            ),
+            OutlinedButton.icon(
+              onPressed: () => context.push('/xatm'),
+              icon: const Icon(Icons.group_outlined),
+              label: Text(copy['khatm']),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}

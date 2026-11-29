@@ -1,0 +1,125 @@
+# ehson.uz
+
+> Tekshirilgan ehson + kundalik ibodat yordamchisi + yordam tarmog'i — bitta ilovada.
+
+**Status:** mahalliy sinov uchun MVP asosi yozilgan. [Joriy holat va tekshiruvlar](docs/STATUS.md).
+
+## Bir jumlada
+
+Ehtiyojmandlarning arizalari tekshiriladi va tasdiqlangan e’lonlar shoshilinchligiga qarab ko‘rsatiladi. Ilovada namoz vaqtlari, zikr, zakot hisoblagich va masjid qidiruvi ham bor.
+
+## Hujjatlar
+
+| # | Hujjat | Nima haqida |
+|---|--------|-------------|
+| 1 | [docs/01-vizyon.md](docs/01-vizyon.md) | Muammo, g'oya, kimlar uchun, raqobatchilar |
+| 2 | [docs/02-funksiyalar.md](docs/02-funksiyalar.md) | Barcha funksiyalar batafsil (ehson, tekshiruv, ustuvorlik, namoz, zikr, zakot, masjid, SOS, karta, qo'shimchalar) |
+| 3 | [docs/03-huquqiy-va-hamkorlar.md](docs/03-huquqiy-va-hamkorlar.md) | Qonunlar, kim javobgar, kim bilan ishlash kerak |
+| 4 | [docs/04-texnik-arxitektura.md](docs/04-texnik-arxitektura.md) | Texnologiyalar, tizim tuzilishi, ma'lumotlar bazasi |
+| 5 | [docs/05-yol-xaritasi.md](docs/05-yol-xaritasi.md) | Bosqichlar, MVP, muddatlar |
+| 6 | [docs/06-ochiq-savollar.md](docs/06-ochiq-savollar.md) | Hal qilinishi kerak bo'lgan qarorlar |
+
+## Mahalliy ishga tushirish
+
+Node.js 22 yoki yangi versiya, Corepack yoki pnpm 10.17.1, Docker Desktop va Flutter 3.47 stable yoki yangi versiya kerak. Android uchun Android SDK va emulyator, iOS uchun macOS va Xcode kerak.
+
+1. Repo ildizida pnpm’ni yoqing va bog‘liqliklarni o‘rnating.
+
+   ```powershell
+   corepack enable pnpm
+   pnpm install --frozen-lockfile
+   ```
+
+2. Mahalliy sozlamalarni nusxalang.
+
+   ```powershell
+   Copy-Item apps/api/.env.example apps/api/.env
+   Copy-Item apps/web/.env.example apps/web/.env.local
+   Copy-Item apps/admin/.env.example apps/admin/.env.local
+   Copy-Item apps/bot/.env.example apps/bot/.env
+   ```
+
+   `apps/api/.env` ichiga `JWT_SECRET` va `MOCK_PAYMENT_SECRET` uchun har biri alohida 32 yoki undan ko‘p belgili tasodifiy qiymat qo‘ying. Har birini `node -p "require('node:crypto').randomBytes(32).toString('hex')"` bilan generatsiya qilish mumkin. Compose parollarini o‘zgartirsangiz, API’dagi mos qiymatlarni ham yangilang.
+
+3. Mahalliy xizmatlarni ko‘taring, DB sxemasi va sinov ma’lumotlarini yuklang.
+
+   ```powershell
+   docker compose -f infra/docker-compose.yml up -d --wait db redis minio
+   docker compose -f infra/docker-compose.yml run --rm --no-deps bucket-init
+   pnpm --filter @ehson/shared build
+   pnpm --filter api prisma migrate dev
+   pnpm --filter api prisma db seed
+   pnpm dev
+   ```
+
+   | Xizmat | Manzil |
+   | --- | --- |
+   | Ommaviy sayt | http://localhost:3000 |
+   | Swagger | http://localhost:3001/docs |
+   | Boshqaruv paneli | http://localhost:3002 |
+   | S3 konsoli | http://localhost:9001 |
+   | Redis | 127.0.0.1:6380 |
+
+   Compose mahalliy S3 xizmati uchun MinIO protokoliga mos Silo tasviridan foydalanadi. `bucket-init` yopiq `ehson-private` va ochiq `ehson-public` bucketlarini yaratadi.
+
+4. Admin panelida `+998000000005` yoki `+998000000007` sinov akkauntidan foydalaning. Komissiya akkauntlari `+998000000003` va `+998000000006`, diniy vakil `+998000000004`. Kod `pnpm dev` API terminalida chiqadi. Sinov to‘lovi sahifasidagi tasdiqlash tugmasi webhook orqali ehsonni qayd etadi.
+
+5. Mobil ilovani alohida terminaldan oching.
+
+   ```powershell
+   cd apps/mobile
+   flutter pub get --enforce-lockfile
+   flutter run --dart-define=API_URL=http://10.0.2.2:3001 --dart-define=MOCK_MYID=true
+   ```
+
+   `10.0.2.2` Android emulyatori uchun. Emulyatordan hujjat yuklashda imzolangan `localhost:9000` manzili ishlashi uchun emulyator ishga tushganidan keyin `adb reverse tcp:9000 tcp:9000` ni bajaring. iOS simulyatorida API manzili `http://127.0.0.1:3001`. Mobil ariza uchun `+998000000001` sinov akkaunti bor.
+
+   Jismoniy telefon uchun `HOST=0.0.0.0` va `PUBLIC_API_URL=http://<LAN-IP>:3001` ni API sozlamasida, o‘sha manzilni `--dart-define=API_URL=...` da belgilang. Hujjat yuklash uchun `S3_BIND_HOST=<LAN-IP>` bilan Compose’ni ishga tushiring va API’da `S3_ENDPOINT=http://<LAN-IP>:9000` ni qo‘ying. Agar mijozlar fayl xizmatiga boshqa manzildan ulansa, uni `S3_SIGNING_ENDPOINT` orqali belgilang. Mahalliy sinovdan tashqarida API va fayl xizmati HTTPS orqali ulanishi kerak.
+
+   Reverse proxy ortida `TRUST_PROXY` ga faqat ishonchli proxy IP manzili yoki CIDR tarmog‘ini kiriting. Barqaror marshrutda proxy soni ham qabul qilinadi. `SMS_PROVIDER=mock` mahalliy OTP uchun, `eskiz` esa integratsiyagacha 503 qaytaradi. Ishlab chiqarish rejimida OTP so‘rash va OTP bilan kirish o‘chirilgan.
+
+## Telegram
+
+Mahalliy rejimda `TELEGRAM_BOT_TOKEN` bo‘sh bo‘lsa, bot Telegram’ga ulanmaydi. Mini App sahifalari `/tg` va `/tg/zakot` orqali ochiladi. Telegram orqali bog‘lash va ehson yuborish uchun bot sozlamalari kerak.
+
+- API va bot env fayllarida bir xil `TELEGRAM_BOT_TOKEN` hamda 32 belgidan kam bo‘lmagan `TELEGRAM_INTERNAL_SECRET` ishlatiladi.
+- Botdagi `TELEGRAM_WEB_URL` Telegram kira oladigan HTTPS manzil. Vebdagi `TELEGRAM_BOT_USERNAME` hisob bog‘lash havolasini yaratadi.
+- `TELEGRAM_CHANNEL_ID` belgilansa, bot e’lonlar va yopilish xulosalarini kanalga yuboradi. Yuborish uchun botga kanalda yozish huquqi kerak.
+- Namoz vaqtlari uchun bot mobil ilova bilan bir xil shahar ro‘yxati va ruxsatli taqvim fayllarini ishlatadi. Alohida muhitda ularning papkasini `PRAYER_DATA_DIR` orqali belgilang.
+
+## Jamoaviy xatm
+
+Vebda `/xatm`, mobilda bosh sahifadagi «Jamoaviy xatm», Telegram’da `/xatm` orqali ochiladi. Ochiq yoki taklifli davrada 30 juz band qilinadi. Tugallanmagan bandlar standartda 72 soatdan keyin bo‘shaydi. Davra tugallanganda ilovada ishtirokchilarga bildirishnoma chiqadi.
+
+API sozlamasida `KHATM_PART_HOLD_HOURS` band muddatini belgilaydi. `KHATM_READING_URL` ga ruxsatli HTTPS manba qo‘shilguncha o‘qish manbasi «tekshiruvda» belgisi bilan ko‘rsatiladi.
+
+## Tekshiruv
+
+```powershell
+pnpm lint
+pnpm test
+pnpm build
+cd apps/mobile
+flutter analyze
+flutter test
+```
+
+API e2e sinovini ishga tushirish uchun mavjud PostGIS xizmatida alohida `ehson_test` bazasini yarating. Repo ildizida `TEST_DATABASE_URL` ni shu bazaga sozlab `pnpm test` ni bajaring. Test migratsiyani o‘zi qo‘llaydi.
+
+```powershell
+docker compose -f infra/docker-compose.yml exec db createdb -U ehson ehson_test
+$env:TEST_DATABASE_URL = 'postgresql://ehson:ehson-local@localhost:5432/ehson_test'
+pnpm test
+```
+
+Ruxsatli namoz taqvimini qo‘shish va oflayn hisob bilan solishtirish tartibi [mobil taqvim yo‘riqnomasida](apps/mobile/assets/prayer_times/README.md).
+
+## AI agentlar uchun
+
+- [CODEX.md](CODEX.md) — Codex uchun yagona ish fayli: qoidalar, holat, ishlar ro'yxati
+- [AGENTS.md](AGENTS.md) — Codex va boshqa agentlar uchun doimiy qoidalar
+- [prompts/codex-01-asos.md](prompts/codex-01-asos.md) — loyiha asosini qurish uchun prompt
+
+## Repo
+
+https://github.com/sabdur4hmonov/ehson.uz

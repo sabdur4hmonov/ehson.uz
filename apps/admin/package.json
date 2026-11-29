@@ -1,0 +1,24 @@
+{
+  "name": "admin",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 3002",
+    "lint": "eslint app lib",
+    "test": "vitest run --passWithNoTests",
+    "build": "next build"
+  },
+  "dependencies": {
+    "@ehson/shared": "workspace:*",
+    "next": "^15.5.7",
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.17",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "tailwindcss": "^4.1.17",
+    "vitest": "^3.2.4"
+  }
+}

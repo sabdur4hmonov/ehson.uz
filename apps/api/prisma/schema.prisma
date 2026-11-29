@@ -1,0 +1,381 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  DONOR
+  BENEFICIARY
+  VOLUNTEER
+  COMMISSION
+  RELIGIOUS_ADVISOR
+  ADMIN
+}
+
+enum Locale {
+  uz_Latn
+  uz_Cyrl
+  ru
+}
+
+enum CampaignState {
+  DRAFT
+  SUBMITTED
+  AUTO_CHECKED
+  REGISTRY_CHECKED
+  DOCS_VERIFIED
+  FIELD_VERIFIED
+  APPROVED
+  ANNOUNCED
+  COLLECTING
+  FUNDED
+  EXPIRED
+  CLOSED
+  REPORTED
+  REJECTED
+  SUSPENDED
+}
+
+enum RegistryStatus {
+  FOUND
+  NOT_FOUND
+  SKIPPED
+}
+
+enum RiskLevel {
+  LIFE_THREATENING
+  HEALTH
+  LIVING_CONDITIONS
+  OTHER
+}
+
+enum Category {
+  MEDICAL
+  HOUSING
+  FOOD
+  EDUCATION
+  DEBT
+  OTHER
+}
+
+enum DonationType {
+  SADAQA
+  ZAKAT
+  FITR
+  FIDYA
+  VAQF
+}
+
+enum DonationStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+  PAID_UNALLOCATED
+}
+
+enum DonationResolutionAction {
+  REFUND
+  REALLOCATE
+}
+
+enum PayeeType {
+  CLINIC
+  VENDOR
+  BENEFICIARY
+}
+
+enum PayoutStatus {
+  PENDING
+  APPROVED
+  SENT
+}
+
+enum ReportType {
+  RECEIPT
+  OUTCOME
+  PHOTO
+}
+
+model User {
+  id String @id @default(uuid())
+  phone String @unique
+  name String
+  roles Role[] @default([DONOR])
+  locale Locale @default(uz_Latn)
+  region String?
+  district String?
+  myidVerified Boolean @default(false)
+  campaigns Campaign[]
+  donations Donation[]
+  payeeContacts Payee[]
+  telegram TelegramAccount?
+  khatms Khatm[]
+  khatmParts KhatmPart[]
+  khatmNotices KhatmNotice[]
+}
+
+model Fund {
+  id String @id @default(uuid())
+  name String
+  legalId String @unique
+  bankAccount String
+  contacts String
+  campaigns Campaign[]
+}
+
+model Payee {
+  id String @id @default(uuid())
+  type PayeeType
+  name String
+  bankAccount String
+  contactUserId String?
+  contactUser User? @relation(fields: [contactUserId], references: [id])
+  campaigns Campaign[]
+  payouts Payout[]
+}
+
+model Campaign {
+  id String @id @default(uuid())
+  beneficiaryId String
+  beneficiary User @relation(fields: [beneficiaryId], references: [id])
+  fundId String
+  fund Fund @relation(fields: [fundId], references: [id])
+  payeeId String?
+  payee Payee? @relation(fields: [payeeId], references: [id])
+  state CampaignState @default(DRAFT)
+  registryStatus RegistryStatus?
+  suspendedFrom CampaignState?
+  reason String?
+  title String
+  purpose String
+  displayName String?
+  faceBlurred Boolean @default(true)
+  region String
+  district String?
+  category Category
+  riskLevel RiskLevel
+  zakatEligible Boolean @default(false)
+  targetTiyin BigInt
+  collectedTiyin BigInt @default(0)
+  zakatCollectedTiyin BigInt @default(0)
+  deadline DateTime
+  announcedAt DateTime?
+  closedAt DateTime?
+  summaryPublishDueAt DateTime?
+  summaryPublishedAt DateTime?
+  closingTotalTiyin BigInt?
+  closingZakatTiyin BigInt?
+  closingDonorCount Int?
+  priority Float @default(0)
+  createdAt DateTime @default(now())
+  documents CampaignDocument[]
+  steps VerificationStep[]
+  votes CommissionVote[]
+  donations Donation[]
+  payouts Payout[]
+  reports Report[]
+  telegramPublications TelegramPublication[]
+  @@index([state, deadline])
+  @@index([announcedAt])
+}
+
+model TelegramAccount {
+  telegramId String @id
+  userId String? @unique
+  user User? @relation(fields: [userId], references: [id])
+  locale Locale @default(uz_Latn)
+}
+
+model TelegramPublication {
+  id String @id @default(uuid())
+  campaignId String
+  campaign Campaign @relation(fields: [campaignId], references: [id])
+  kind String
+  part Int
+  text String
+  availableAt DateTime
+  state String @default("READY")
+  claimedAt DateTime?
+  attemptId String?
+  @@unique([campaignId, kind, part])
+  @@index([state, availableAt])
+  @@index([claimedAt])
+}
+
+enum KhatmVisibility {
+  PUBLIC
+  INVITE
+}
+
+enum KhatmPartStatus {
+  FREE
+  TAKEN
+  DONE
+}
+
+model Khatm {
+  id String @id @default(uuid())
+  title String
+  intention String
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id])
+  deadline DateTime
+  visibility KhatmVisibility
+  inviteCode String @unique
+  completedAt DateTime?
+  previousId String? @unique
+  previous Khatm? @relation("KhatmRounds", fields: [previousId], references: [id])
+  next Khatm? @relation("KhatmRounds")
+  createdAt DateTime @default(now())
+  parts KhatmPart[]
+  notices KhatmNotice[]
+  @@index([visibility, deadline])
+}
+
+model KhatmPart {
+  khatmId String
+  khatm Khatm @relation(fields: [khatmId], references: [id], onDelete: Cascade)
+  juz Int
+  assigneeId String?
+  assignee User? @relation(fields: [assigneeId], references: [id], onDelete: Restrict)
+  status KhatmPartStatus @default(FREE)
+  takenAt DateTime?
+  doneAt DateTime?
+  @@id([khatmId, juz])
+  @@index([status, takenAt])
+}
+
+model KhatmNotice {
+  khatmId String
+  khatm Khatm @relation(fields: [khatmId], references: [id], onDelete: Cascade)
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  readAt DateTime?
+  @@id([khatmId, userId])
+  @@index([userId, readAt, createdAt])
+}
+
+model CampaignDocument {
+  id String @id @default(uuid())
+  campaignId String
+  campaign Campaign @relation(fields: [campaignId], references: [id])
+  type String
+  storageKey String @unique
+  verified Boolean @default(false)
+  @@index([campaignId])
+}
+
+model VerificationStep {
+  id String @id @default(uuid())
+  campaignId String
+  campaign Campaign @relation(fields: [campaignId], references: [id])
+  step Int
+  verifierId String
+  result Boolean
+  note String?
+  gps Unsupported("geography(Point,4326)")?
+  createdAt DateTime @default(now())
+  @@unique([campaignId, step])
+}
+
+model CommissionVote {
+  id String @id @default(uuid())
+  campaignId String
+  campaign Campaign @relation(fields: [campaignId], references: [id])
+  voterId String
+  roles Role[]
+  approved Boolean
+  createdAt DateTime @default(now())
+  @@unique([campaignId, voterId])
+}
+
+model Donation {
+  id String @id @default(uuid())
+  campaignId String
+  campaign Campaign @relation(fields: [campaignId], references: [id])
+  donorId String?
+  donor User? @relation(fields: [donorId], references: [id])
+  type DonationType
+  amountTiyin BigInt
+  anonymous Boolean @default(true)
+  provider String
+  providerTxId String?
+  paymentUrl String?
+  status DonationStatus @default(PENDING)
+  resolution DonationResolution?
+  createdAt DateTime @default(now())
+  @@unique([provider, providerTxId])
+  @@index([campaignId, status])
+  @@index([status, createdAt])
+}
+
+model DonationResolution {
+  donationId String @id
+  donation Donation @relation(fields: [donationId], references: [id])
+  action DonationResolutionAction
+  targetCampaignId String?
+  firstAdminId String
+  secondAdminId String?
+}
+
+model Payout {
+  id String @id @default(uuid())
+  campaignId String
+  campaign Campaign @relation(fields: [campaignId], references: [id])
+  payeeId String
+  payee Payee @relation(fields: [payeeId], references: [id])
+  amountTiyin BigInt
+  zakatTiyin BigInt @default(0)
+  status PayoutStatus @default(PENDING)
+  firstAdminId String?
+  secondAdminId String?
+  createdAt DateTime @default(now())
+  sentAt DateTime?
+  @@index([campaignId])
+}
+
+model Report {
+  id String @id @default(uuid())
+  campaignId String
+  campaign Campaign @relation(fields: [campaignId], references: [id])
+  type ReportType
+  text String
+  storageKey String? @unique
+  createdAt DateTime @default(now())
+  publishedAt DateTime?
+  @@index([campaignId, publishedAt])
+}
+
+model Mosque {
+  id String @id @default(uuid())
+  name String
+  location Unsupported("geography(Point,4326)")?
+  address String
+  region String
+  district String
+  jumaTime String?
+  imam String?
+  womenSection Boolean @default(false)
+  wudu Boolean @default(false)
+  parking Boolean @default(false)
+  accessible Boolean @default(false)
+  source String
+  @@index([location], type: Gist, map: "Mosque_location_gist")
+}
+
+model AuditLog {
+  id String @id @default(uuid())
+  actorId String?
+  action String
+  entityId String
+  metadata Json?
+  createdAt DateTime @default(now())
+  @@index([createdAt])
+  @@index([entityId])
+}

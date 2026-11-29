@@ -1,0 +1,186 @@
+import { cookies } from 'next/headers';
+import { defaultLocale, locales, type Locale } from '@ehson/shared';
+
+export const languageNames: Record<Locale, string> = {
+  'uz-Latn': 'O‘zbekcha',
+  'uz-Cyrl': 'Ўзбекча',
+  ru: 'Русский',
+};
+
+export async function webLocale() {
+  const value = (await cookies()).get('ehson_locale')?.value;
+  return locales.find((item) => item === value) ?? defaultLocale;
+}
+
+const messages = {
+  khatm: ["Jamoaviy xatm", "Жамоавий хатм", "Совместный хатм"],
+  khatmTitle: ["Xatm nomi", "Хатм номи", "Название"],
+  khatmIntention: ["Niyat", "Ният", "Намерение"],
+  khatmPrivate: ["Taklif bilan", "Таклиф билан", "По приглашению"],
+  khatmCreate: ["Xatm yaratish", "Хатм яратиш", "Создать хатм"],
+  khatmTake: ["Band qilish", "Банд қилиш", "Взять"],
+  khatmDone: ["O‘qildi", "Ўқилди", "Прочитано"],
+  khatmFree: ["Bo‘sh", "Бўш", "Свободен"],
+  khatmTaken: ["Band", "Банд", "Занят"],
+  khatmComplete: ["Xatm tugallandi", "Хатм тугалланди", "Хатм завершён"],
+  khatmShare: ["Telegram’da ulashish", "Telegram’да улашиш", "Поделиться в Telegram"],
+  khatmRead: ["Tasdiqlangan manba", "Тасдиқланган манба", "Одобренный источник"],
+  khatmNext: ["Keyingi davrani boshlash", "Кейинги даврани бошлаш", "Начать новый круг"],
+  khatmJuz: ["Juz", "Жуз", "Джуз"],
+  khatmReview: ["Tekshiruvda", "Текширувда", "На проверке"],
+  khatmPhone: ["Telefon raqami", "Телефон рақами", "Номер телефона"],
+  khatmLogin: ["Kirish", "Кириш", "Войти"],
+  khatmOtp: ["Kod so‘rash", "Код сўраш", "Запросить код"],
+  khatmOtpSent: ["Tasdiqlash kodi so‘raldi.", "Тасдиқлаш коди сўралди.", "Код подтверждения запрошен."],
+  khatmCode: ["Tasdiqlash kodi", "Тасдиқлаш коди", "Код подтверждения"],
+  khatmSignOut: ["Chiqish", "Чиқиш", "Выйти"],
+  charity: ['Ehsonlar', 'Эҳсонлар', 'Сборы'],
+  transparency: ['Shaffoflik', 'Шаффофлик', 'Прозрачность'],
+  zakat: ['Zakot', 'Закот', 'Закят'],
+  headline: [
+    'Yordam o‘z manziliga yetadi',
+    'Ёрдам ўз манзилига етади',
+    'Помощь доходит до тех, кто ждёт',
+  ],
+  intro: [
+    'Tekshirilgan arizalarga ehson qiling va uning qanday sarflanganini kuzating.',
+    'Текширилган аризаларга эҳсон қилинг ва унинг қандай сарфланганини кузатинг.',
+    'Поддержите проверенные сборы и следите за тем, как расходуются средства.',
+  ],
+  explore: ['Ehsonlarni ko‘rish', 'Эҳсонларни кўриш', 'Посмотреть сборы'],
+  urgent: ['Shoshilinch ehsonlar', 'Шошилинч эҳсонлар', 'Срочные сборы'],
+  announced: ['Tez orada ochiladi', 'Тез орада очилади', 'Скоро откроются'],
+  collected: ['Yig‘ildi', 'Йиғилди', 'Собрано'],
+  totalCollected: ['Jami yig‘ildi', 'Жами йиғилди', 'Всего собрано'],
+  paid: ['To‘lab berildi', 'Тўлаб берилди', 'Выплачено'],
+  zakatPortion: ['Yig‘ilgan zakot', 'Йиғилган закот', 'Собрано закята'],
+  zakatPaid: ['To‘langan zakot', 'Тўланган закот', 'Выплачено закята'],
+  helped: [
+    'Yordam berilgan e’lonlar',
+    'Ёрдам берилган эълонлар',
+    'Поддержано сборов',
+  ],
+  beneficiaries: ['Yordam olganlar', 'Ёрдам олганлар', 'Получатели помощи'],
+  target: ['Maqsadli summa', 'Мақсадли сумма', 'Целевая сумма'],
+  purpose: ['Ehson maqsadi', 'Эҳсон мақсади', 'Цель сбора'],
+  deadline: ['Muddat', 'Муддат', 'Срок'],
+  launched: ['E’lon vaqti', 'Эълон вақти', 'Дата объявления'],
+  fund: ['Xayriya fondi', 'Хайрия фонди', 'Благотворительный фонд'],
+  bank: ['Fondning hisob raqami', 'Фонднинг ҳисоб рақами', 'Счёт фонда'],
+  contact: ['Aloqa', 'Алоқа', 'Контакты'],
+  details: ['Ehson e’loni', 'Эҳсон эълони', 'Объявление о сборе'],
+  empty: [
+    'Hozircha e’lonlar yo‘q.',
+    'Ҳозирча эълонлар йўқ.',
+    'Сборов пока нет.',
+  ],
+  unavailable: [
+    'Ma’lumotni yuklab bo‘lmadi.',
+    'Маълумотни юклаб бўлмади.',
+    'Не удалось загрузить данные.',
+  ],
+  reports: ['Hisobotlar', 'Ҳисоботлар', 'Отчёты'],
+  finalReport: ['Yakuniy yig‘im', 'Якуний йиғим', 'Итоги сбора'],
+  overshoot: ['Maqsaddan ortiq yig‘ilgan', 'Мақсаддан ортиқ йиғилган', 'Собрано сверх цели'],
+  donors: [
+    'Ehson qilganlar soni',
+    'Эҳсон қилганлар сони',
+    'Число жертвователей',
+  ],
+  noReports: [
+    'Hisobotlar hali e’lon qilinmagan.',
+    'Ҳисоботлар ҳали эълон қилинмаган.',
+    'Отчёты ещё не опубликованы.',
+  ],
+  download: ['Faylni yuklab olish', 'Файлни юклаб олиш', 'Скачать файл'],
+  app: ['Mobil ilova', 'Мобил илова', 'Мобильное приложение'],
+  soon: [
+    'Yuklab olish havolalari tez orada',
+    'Юклаб олиш ҳаволалари тез орада',
+    'Ссылки появятся позже',
+  ],
+  category: ['Yo‘nalish', 'Йўналиш', 'Категория'],
+  region: ['Hudud', 'Ҳудуд', 'Регион'],
+  filter: ['Filtrlash', 'Фильтрлаш', 'Применить'],
+  all: ['Hammasi', 'Ҳаммаси', 'Все'],
+  more: ['Keyingi sahifa', 'Кейинги саҳифа', 'Следующая страница'],
+  back: ['Oldingi sahifa', 'Олдинги саҳифа', 'Предыдущая страница'],
+  notFound: ['Sahifa topilmadi', 'Саҳифа топилмади', 'Страница не найдена'],
+  home: ['Bosh sahifa', 'Бош саҳифа', 'Главная'],
+  donate: ['Ehson qilish', 'Эҳсон қилиш', 'Пожертвовать'],
+  telegramOpen: ['Ehson qilish uchun Mini App’ni Telegram botdan oching.', 'Эҳсон қилиш учун Mini App’ни Telegram ботдан очинг.', 'Чтобы пожертвовать, откройте мини-приложение из бота Telegram.'],
+  telegramLink: ['Botda o‘z telefon raqamingizni ulashing.', 'Ботда ўз телефон рақамингизни улашинг.', 'Поделитесь своим номером телефона в боте.'],
+  telegramLinkButton: ['Hisobni bog‘lash', 'Ҳисобни боғлаш', 'Привязать аккаунт'],
+  telegramReopen: ['Sessiyani yangilash uchun Mini App’ni botdan qayta oching.', 'Сессияни янгилаш учун Mini App’ни ботдан қайта очинг.', 'Откройте мини-приложение из бота снова, чтобы обновить сессию.'],
+  type: ['Ehson turi', 'Эҳсон тури', 'Вид пожертвования'],
+  anonymous: ['Anonim ehson', 'Аноним эҳсон', 'Анонимное пожертвование'],
+  amount: ['Miqdor (so‘m)', 'Миқдор (сўм)', 'Сумма (сум)'],
+  invalid: [
+    'Kiritilgan qiymatlarni tekshiring.',
+    'Киритилган қийматларни текширинг.',
+    'Проверьте введённые значения.',
+  ],
+  failed: [
+    'Amal bajarilmadi. Qayta urinib ko‘ring.',
+    'Амал бажарилмади. Қайта уриниб кўринг.',
+    'Операция не выполнена. Попробуйте снова.',
+  ],
+  calculate: ['Hisoblash', 'Ҳисоблаш', 'Рассчитать'],
+  zakatTitle: ['Zakot hisoblagichi', 'Закот ҳисоблагичи', 'Калькулятор закята'],
+  hanafi: ['Hanafi hisobi', 'Ҳанафий ҳисоб', 'Ханафитский расчёт'],
+  mock: ['Sinov narxlari', 'Синов нархлари', 'Тестовые цены'],
+  wealth: [
+    'Zakotga tortiladigan mol',
+    'Закотга тортиладиган мол',
+    'Чистые активы',
+  ],
+  nisab: ['Nisob', 'Нисоб', 'Нисаб'],
+  due: ['Hisoblangan zakot', 'Ҳисобланган закот', 'Расчётный закят'],
+  verified: ['Tekshiruv bosqichlari', 'Текширув босқичлари', 'Этапы проверки'],
+  platform: [
+    'Tekshirilgan xayriya va kundalik ibodat yordamchisi',
+    'Текширилган хайрия ва кундалик ибодат ёрдамчиси',
+    'Проверенная благотворительность и ежедневная молитва',
+  ],
+} as const;
+
+const common = {
+  cash: ['Naqd pul (so‘m)', 'Нақд пул (сўм)', 'Наличные (сум)'],
+  bank: ['Bankdagi pul (so‘m)', 'Банкдаги пул (сўм)', 'На счетах (сум)'],
+  gold: ['Oltin (g)', 'Олтин (г)', 'Золото (г)'],
+  silver: ['Kumush (g)', 'Кумуш (г)', 'Серебро (г)'],
+  goods: ['Savdo mollari (so‘m)', 'Савдо моллари (сўм)', 'Товары (сум)'],
+  receivables: [
+    'Qaytishi kutilgan qarzlar (so‘m)',
+    'Қайтиши кутилган қарзлар (сўм)',
+    'Ожидаемые возвраты (сум)',
+  ],
+  debts: [
+    'To‘lanadigan qarzlar (so‘m)',
+    'Тўланадиган қарзлар (сўм)',
+    'Долги к оплате (сум)',
+  ],
+  LOWER: ['Pastroq nisob', 'Пастроқ нисоб', 'Меньший порог'],
+  GOLD: ['Oltin', 'Олтин', 'Золото'],
+  SILVER: ['Kumush', 'Кумуш', 'Серебро'],
+  MEDICAL: ['Tibbiy', 'Тиббий', 'Медицина'],
+  HOUSING: ['Uy-joy', 'Уй-жой', 'Жильё'],
+  FOOD: ['Oziq-ovqat', 'Озиқ-овқат', 'Продовольствие'],
+  EDUCATION: ['Ta’lim', 'Таълим', 'Образование'],
+  DEBT: ['Qarz', 'Қарз', 'Долги'],
+  OTHER: ['Boshqa', 'Бошқа', 'Другое'],
+  SADAQA: ['Sadaqa', 'Садақа', 'Садака'],
+  ZAKAT: ['Zakot', 'Закот', 'Закят'],
+  FITR: ['Fitr', 'Фитр', 'Фитр'],
+  FIDYA: ['Fidya', 'Фидя', 'Фидья'],
+  VAQF: ['Vaqf', 'Вақф', 'Вакф'],
+  RECEIPT: ['Chek', 'Чек', 'Квитанция'],
+  OUTCOME: ['Natija', 'Натижа', 'Результат'],
+  PHOTO: ['Rasm', 'Расм', 'Фото'],
+} as const;
+const strings = { ...messages, ...common };
+export type WebKey = keyof typeof strings;
+export function translate(locale: Locale, key: WebKey): string {
+  return strings[key][locales.indexOf(locale)];
+}
+export const t = (locale: Locale) => (key: WebKey) => translate(locale, key);

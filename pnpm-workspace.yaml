@@ -1,0 +1,13 @@
+packages:
+  - apps/api
+  - apps/web
+  - apps/admin
+  - apps/bot
+  - packages/shared
+onlyBuiltDependencies:
+  - '@nestjs/core'
+  - '@prisma/client'
+  - '@prisma/engines'
+  - esbuild
+  - prisma
+  - sharp

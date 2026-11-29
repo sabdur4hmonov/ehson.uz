@@ -1,0 +1,70 @@
+# ehson.uz holati
+
+## Tayyorlangan qismlar
+
+| Bosqich | Ish |
+| --- | --- |
+| M1 | pnpm va Turborepo, qat’iy TypeScript, lint va formatlash sozlamalari, PostGIS/Redis/MinIO Compose, API va veb uchun env namunalari, GitHub Actions |
+| M2 | Tiyin formati, kampaniya holatlari, komissiya qoidasi, ustuvorlik, zakot hisobi va ehson cheklovlari |
+| M3 | NestJS va Swagger, Prisma sxemasi va boshlang‘ich migratsiya, ariza va komissiya oqimi, sinov to‘lovi, fond va oluvchilar, to‘lov tasdiqlari, hisobotlar, PostGIS so‘rovi, BullMQ vazifalari va seed |
+| M4 | Flutter’da Android/iOS, uch til, oflayn namoz vaqti, qibla, bildirishnomalar, tasbeh, ehson lentasi, sinov to‘lovi, zakot va masjid xaritasi |
+| M5 | Next.js ommaviy sahifalari va uch tilli boshqaruv paneli. Komissiya navbati, hujjatlar, ovozlar, hisobotlar, to‘lovlar, kataloglar va audit |
+| M6 | Arizachi hujjat yuklashi, manfaatlar to‘qnashuvini tekshirish, kech kelgan to‘lovlarni ikki administrator bilan hal qilish, namoz taqvimi va shahar qidiruvi. Tekshiruvlar quyida. |
+| M7 | grammY bot va Mini App, Telegram imzosini tekshirish, raqam orqali mavjud hisobni bog‘lash, e’lon va yakun xulosasini yuborish navbati |
+| M8 | Jamoaviy xatm API, veb va mobil ekranlari hamda botdagi `/xatm` buyrug‘i |
+
+## Tekshiruv holati
+
+- pnpm 10.17.1 va Flutter stable 3.47.5 orqali bog‘liqliklar o‘rnatildi. `pnpm-lock.yaml` va `apps/mobile/pubspec.lock` yaratildi.
+- PostGIS migratsiyalari va seed mahalliy bazada bajarildi. Redis va S3 xizmati ishga tushdi. `bucket-init` ikkala bucketni va ularning ruxsatlarini sozladi.
+- TypeScript lint va ishlab chiqarish buildi o‘tdi. Umumiy domenning 9 ta testi hamda alohida PostGIS bazasidagi API e2e sinovi o‘tdi.
+- `pnpm dev` bilan Swagger, kampaniya lentasi, masjid qidiruvi, ommaviy bosh sahifa va admin kirishi tekshirildi. Sinov administratori OTP orqali panelni ochdi. Sinov arizachisi yopiq S3 bucketiga imzolangan URL orqali namuna hujjatini yukladi va arizani yubordi.
+- `flutter analyze` xatosiz yakunlandi va Flutter’ning 10 ta testi, jumladan bosh sahifa, namoz, ehson lentasi, zakot va xatm bo‘yicha navigatsiya testlari o‘tdi.
+- Rasmiy Git ruxsati bilan `origin` sozlandi va indeksga yozish tekshirildi.
+- Android SDK buyruq vositalari o‘rnatildi va emulyator yaratildi. Mavjud Android tasviri taxminan 7,2 GB disk joyi talab qildi. D diskida taxminan 3,8 GB bo‘sh edi va boshqa tasvirni C diskiga yuklash ham joy yetishmagani sababli tugamadi. Qurilmadagi sinov ochiq.
+- Android debug build uchun Gradle keshi loyiha diskiga yo‘naltirildi. Kotlin ikki disk orasidagi manba yo‘llarini nisbiy ko‘rinishga o‘tkazishda to‘xtadi. Android loyihasida Kotlin incremental kompilyatsiyasi o‘chirildi. [Kotlin hujjatlari](https://kotlinlang.org/docs/gradle-compilation-and-caches.html)
+
+## Tumanlar qamrovi
+
+Tanlovda 166 ta aholi punkti, jumladan avvalgi 14 ta hudud markazi bor. Qo‘shilgan nuqtalar va nom variantlari [GeoNames Uzbekistan](https://download.geonames.org/export/dump/UZ.zip) va [muqobil nomlar to‘plami](https://download.geonames.org/export/dump/alternatenames/UZ.zip) asosida tanlandi. GeoNames ma’lumotlari [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) litsenziyasida. Ayrim nomlar uch til uchun imloga moslandi. Tuman bo‘yicha taqqoslashda [Statistika qo‘mitasining tumanlar ro‘yxati](https://siat.stat.uz/data/307/), [davlat xizmatlari markazlari](https://gov.uz/oz/adliya/sections/view/2828) va [Paxtachi tumani ma’lumotnomasi](https://api-portal.gov.uz/uploads/194/2026/01/20/1ceccfe9-e283-e5a6-a4a4-4b8541ad85b1_media_.pdf) ishlatildi.
+
+Markazi yoki aniq joyi tasdiqlanishi kerak bo‘lgan tumanlar orasida quyidagilar bor.
+
+| Hudud | Ochiq qolgan tumanlar |
+| --- | --- |
+| Qoraqalpog‘iston | Bo‘zatov |
+| Andijon | Bo‘ston, Jalaquduq |
+| Buxoro | Peshku |
+| Jizzax | Yangiobod |
+| Qashqadaryo | Ko‘kdala |
+| Sirdaryo | Guliston tumani, Mirzaobod, Oqoltin, Sardoba |
+| Surxondaryo | Oltinsoy |
+| Toshkent shahri | Shahar ichidagi tumanlar uchun alohida nuqtalar |
+
+## Sinov adapterlari va TODO
+
+- SMS, MyID, to‘lov va metall narxlari uchun mahalliy sinov adapterlari bor. Click, Payme, Uzum va Markaziy bank adapterlari integratsiyani kutmoqda. Ishlab chiqarish rejimida sinov adapterlari o‘chiriladi.
+- Ijtimoiy reyestr tekshiruvi komissiya orqali qayd etiladi. Tashqi reyestr, OCR va dublikat tekshiruvi integratsiyalari kutilmoqda.
+- Namoz hisobini rasmiy taqvimga moslashtirish, nisob standartini tasdiqlash, zikr materiallari ekspertizasi va rasmiy masjidlar ma’lumotlarini olish kutilmoqda. Oflayn namoz hisobiga [Adhan](https://pub.dev/packages/adhan) ishlatiladi.
+- Xaritada hozir OSM qatlamlari ishlatiladi. Yandex MapKit adapteri kutilmoqda. Android va iOS qurilmalarida bildirishnoma, joylashuv va kompas sinovi ochiq.
+- Ishlab chiqarishdan oldin O‘zbekistondagi DB va saqlash xizmati, TLS, zaxiralash va yopilish hisobotlari monitoringi kerak. Ommaga chiqadigan hisobot matni va fayllarini administrator e’lon qilishdan oldin tahrirlaydi va tekshiradi.
+
+## Decisions
+
+- Ariza va e’lon bitta `Campaign` yozuvi. Tekshirilgan e’lon va yig‘imga ochiq lenta alohida API so‘rovlaridan olinadi.
+- Reyestr bosqichi `SKIPPED` bilan hujjatlar tekshiruviga o‘tadi. Tasdiqda har komissiya a’zosi bitta ovozga ega.
+- Yopilish xulosasida tizimga kirgan ehsonchilar ID bo‘yicha sanaladi. Mehmon ehsonida har bir tasdiqlangan to‘lov bitta ehsonchi sifatida sanaladi.
+- Metall og‘irligi milligrammgacha kiritiladi. Hisob kasr tiyinlarini pastga yaxlitlaydi. Mobil oflayn hisob 24 soatlik saqlangan narxlardan foydalanadi. Sinov buildi namunaviy narxlarni belgilab ko‘rsatadi.
+- Mobil eslatmalar keyingi o‘n kunga rejalashtiriladi va ilova qayta ochilganda yangilanadi. Android belgilangan vaqtga yaqin yetkazishi mumkin. [Bildirishnoma paketi hujjatlari](https://pub.dev/documentation/flutter_local_notifications/latest/flutter_local_notifications/AndroidScheduleMode.html)
+- Mahalliy Compose eski MinIO tasviri tarqatilishi to‘xtaganidan keyin S3 bilan mos Silo tasviriga o‘tdi. Redis host porti standartda `6380`; `REDIS_PORT` bilan o‘zgartiriladi. [Silo hujjatlari](https://github.com/pgsty/silo#quick-start)
+- Kech tasdiqlangan to‘lov mablag‘i tushgan fond doirasida ajratiladi. Qaytarish hozir sinov to‘lovlarida mavjud. Birinchi administrator taklifni o‘zgartira oladi va ikkinchisi aynan shu taklifni tasdiqlaydi.
+- Ruxsatli namoz taqvimi kelgach, shahar bo‘yicha burchak va daqiqa farqlari sozlanadi. Sinov jadvali faqat test papkasida. Quyosh chiqishi jadvalda bor, namoz eslatmalari ro‘yxatida besh namoz qoladi.
+- Telegram kanalida yuborish natijasi noaniq bo‘lsa, holat `UNKNOWN` bo‘lib qoladi. Qayta yuborish tasdiqlangan tezlik cheklovida amalga oshadi. Hisob bog‘lash uchun bot faqat shaxsiy chatdagi o‘ziga tegishli kontaktni qabul qiladi.
+- Xatmda ishtirokchilarning identifikatorlari ommaviy javobga kiritilmaydi. Tugallanish xabari faqat tegishli ishtirokchilarning veb yoki mobil xatm ekranida ko‘rinadi.
+
+## Pending commits
+
+- `feat: establish ehson.uz monorepo and local environment`
+- `test(mobile): cover primary routes and expand district catalog`
+- `feat(telegram): add bot, verified account linking and channel publications`
+- `feat(khatm): add shared reading rounds across api, web, mobile and bot`

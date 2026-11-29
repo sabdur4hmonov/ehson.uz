@@ -1,0 +1,20 @@
+{
+  "name": "bot",
+  "private": true,
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=.env --require ts-node/register/transpile-only src/main.ts",
+    "lint": "eslint src",
+    "build": "tsc -p tsconfig.json",
+    "test": "node --require ts-node/register --test src/bot.test.ts",
+    "start": "node --env-file-if-exists=.env dist/main.js"
+  },
+  "dependencies": {
+    "@ehson/shared": "workspace:*",
+    "adhan": "^4.4.6",
+    "grammy": "^1.48.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "ts-node": "^10.9.2"
+  }
+}

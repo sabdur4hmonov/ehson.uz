@@ -1,0 +1,254 @@
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import 'package:mobile/app.dart';
+import 'package:mobile/core/api.dart';
+import 'package:mobile/core/i18n.dart';
+import 'package:mobile/core/store.dart';
+import 'package:mobile/features/dhikr/dhikr.dart';
+import 'package:mobile/features/prayer/prayer_config.dart';
+import 'package:mobile/features/prayer/prayer_page.dart';
+import 'package:timezone/data/latest.dart' as tz;
+
+class _FixtureCopy extends LocalizationsDelegate<Copy> {
+  const _FixtureCopy(this.copy);
+
+  final Copy copy;
+
+  @override
+  bool isSupported(Locale locale) => locale.languageCode == 'uz';
+
+  @override
+  Future<Copy> load(Locale locale) => SynchronousFuture(copy);
+
+  @override
+  bool shouldReload(_FixtureCopy old) => old.copy != copy;
+}
+
+class _FixtureBox implements Box<dynamic> {
+  final _values = <dynamic, dynamic>{};
+
+  @override
+  dynamic get(dynamic key, {dynamic defaultValue}) =>
+      _values.containsKey(key) ? _values[key] : defaultValue;
+
+  @override
+  Future<void> put(dynamic key, dynamic value) async {
+    _values[key] = value;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late _FixtureBox fixture;
+  late Copy copy;
+  late List<City> cities;
+
+  setUpAll(tz.initializeTimeZones);
+
+  setUp(() async {
+    final labels = await rootBundle.loadString('lib/l10n/uz-Latn.arb');
+    copy = Copy(jsonDecode(labels) as Map<String, dynamic>, 'uz-Latn');
+    cities = parseCities(await rootBundle.loadString('assets/cities.json'));
+    fixture = _FixtureBox();
+  });
+
+  Widget view(Widget widget, {Api? api}) => ProviderScope(
+    overrides: [
+      settings.overrideWithValue(fixture),
+      if (api != null) apiProvider.overrideWithValue(api),
+    ],
+    child: MaterialApp(
+      localizationsDelegates: [
+        _FixtureCopy(copy),
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+      locale: latin,
+      supportedLocales: const [latin],
+      home: Scaffold(body: widget),
+    ),
+  );
+
+  Future<void> launch(
+    WidgetTester tester, {
+    required void Function(RequestOptions, RequestInterceptorHandler) request,
+  }) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(800, 1200);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final dio = Dio()
+      ..interceptors.add(InterceptorsWrapper(onRequest: request));
+    addTearDown(dio.close);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settings.overrideWithValue(fixture),
+          apiProvider.overrideWithValue(Api(dio, fixture)),
+          citiesProvider.overrideWith((ref) async => cities),
+          tick.overrideWith(
+            (ref) => Stream.value(DateTime.utc(2026, 11, 29, 6)),
+          ),
+          calendarProvider.overrideWith(
+            (ref, arg) async => const OfficialTimetable({}),
+          ),
+        ],
+        child: EhsonApp(copyDelegate: _FixtureCopy(copy)),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  List<Json> feed = [
+    {
+      'id': 'sample',
+      'title': 'Sample campaign',
+      'targetTiyin': '600000',
+      'collectedTiyin': '150000',
+    },
+  ];
+
+  void resolveFeed(RequestOptions request, RequestInterceptorHandler handler) {
+    expect(request.path, '/campaigns');
+    handler.resolve(Response(requestOptions: request, data: feed));
+  }
+
+  testWidgets('home loads urgent campaigns and shows the next prayer', (
+    tester,
+  ) async {
+    await launch(
+      tester,
+      request: (request, handler) {
+        expect(request.queryParameters, {'urgent': true});
+        resolveFeed(request, handler);
+      },
+    );
+    expect(find.text('ehson.uz'), findsOneWidget);
+    expect(find.text('${copy['next']} · Toshkent'), findsOneWidget);
+    expect(find.text('Sample campaign'), findsOneWidget);
+  });
+
+  testWidgets('home opens the public Khatm groups', (tester) async {
+    await launch(
+      tester,
+      request: (request, handler) {
+        if (request.path == '/campaigns') {
+          resolveFeed(request, handler);
+          return;
+        }
+        expect(request.path, '/khatms');
+        handler.resolve(
+          Response(
+            requestOptions: request,
+            data: [
+              {
+                'id': 'fixture',
+                'title': 'Fixture Khatm',
+                'intention': 'Fixture intention',
+              },
+            ],
+          ),
+        );
+      },
+    );
+    await tester.tap(find.widgetWithText(OutlinedButton, copy['khatm']));
+    await tester.pumpAndSettle();
+    expect(find.text('Fixture Khatm'), findsOneWidget);
+  });
+
+  testWidgets('prayer tab finds a city and displays sunrise offline', (
+    tester,
+  ) async {
+    await launch(tester, request: resolveFeed);
+    await tester.tap(
+      find.widgetWithText(NavigationDestination, copy['prayer']),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(copy['sunrise']), findsOneWidget);
+    await tester.tap(find.text('${copy['city']} · Toshkent'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Самарканд');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Samarqand'));
+    await tester.pumpAndSettle();
+    expect(find.text('${copy['next']} · Samarqand'), findsOneWidget);
+    expect(fixture.get('city'), 'Samarkand');
+  });
+
+  testWidgets('charity tab sends applied region and urgency filters', (
+    tester,
+  ) async {
+    final queries = <Json>[];
+    await launch(
+      tester,
+      request: (request, handler) {
+        queries.add(Map.of(request.queryParameters));
+        resolveFeed(request, handler);
+      },
+    );
+    await tester.tap(
+      find.widgetWithText(NavigationDestination, copy['charity']),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Sample campaign'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Samarqand');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.tap(find.byType(SwitchListTile));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(copy['apply']));
+    await tester.pumpAndSettle();
+    expect(queries.last, {'region': 'Samarqand', 'urgent': true});
+  });
+
+  testWidgets('tasbih increments and resets', (tester) async {
+    await tester.pumpWidget(view(const Tasbih()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(FilledButton));
+    await tester.pump();
+    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.byType(OutlinedButton));
+    await tester.pump();
+    expect(find.text('0'), findsOneWidget);
+  });
+
+  testWidgets('zakat falls back to disclosed sample prices if offline', (
+    tester,
+  ) async {
+    await launch(
+      tester,
+      request: (options, handler) {
+        if (options.path == '/campaigns') {
+          resolveFeed(options, handler);
+          return;
+        }
+        expect(options.path, '/zakat/calculate');
+        handler.reject(
+          DioException(
+            requestOptions: options,
+            type: DioExceptionType.connectionError,
+          ),
+        );
+      },
+    );
+    await tester.tap(find.widgetWithText(OutlinedButton, copy['zakat']));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, '10000000');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+    expect(find.text(copy['offline']), findsOneWidget);
+    expect(find.text(copy['mockPrices']), findsOneWidget);
+    expect(find.text('250 000 so‘m'), findsOneWidget);
+  });
+}

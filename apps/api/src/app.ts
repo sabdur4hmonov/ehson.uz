@@ -1,0 +1,44 @@
+import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { AdministrationModule } from './administration';
+import { AuthGuard, AuthModule } from './auth';
+import { CampaignsModule } from './campaigns';
+import { CoreModule } from './core';
+import { DonationsModule } from './donations';
+import { JobsModule } from './jobs';
+import { KhatmsModule } from './khatms';
+import { MosquesModule } from './mosques';
+import { PayoutsModule } from './payouts';
+import { ReportsModule } from './reports';
+import { StorageModule } from './storage';
+import { TelegramModule } from './telegram';
+import { TransparencyModule } from './transparency';
+import { VerificationModule } from './verification';
+import { ZakatModule } from './zakat';
+
+@Module({
+  imports: [
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
+    CoreModule,
+    AuthModule,
+    StorageModule,
+    AdministrationModule,
+    CampaignsModule,
+    VerificationModule,
+    DonationsModule,
+    TelegramModule,
+    PayoutsModule,
+    ReportsModule,
+    MosquesModule,
+    ZakatModule,
+    TransparencyModule,
+    JobsModule,
+    KhatmsModule,
+  ],
+  providers: [
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useExisting: AuthGuard },
+  ],
+})
+export class AppModule {}
