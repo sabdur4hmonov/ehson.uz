@@ -33,6 +33,8 @@ compose ps -a
 
 `migrate` Prisma migratsiyalarini qo‘llaydi. `storage-init` bucketlarni tayyorlaydi. API ikkalasi muvaffaqiyatli tugagach ishga tushadi. API konteyneridagi `/health/ready` PostGIS, Redis va yopiq bucketga kirishni tekshiradi. Ochiq `/health/live` API jarayoni javob berishini bildiradi. Veb va admin API ichki manziliga ulanadi. Telegram boti alohida `telegram` profili bilan ishga tushiriladi.
 
+Caddy yangi startda veb va admin HTTP orqali javob bera boshlaguncha kutadi. Proksi HTTP xato jurnaliga kiruvchi so‘rov manzili yoki sarlavhalarini yozmaydi. [Caddy jurnal sozlamalari](https://caddyserver.com/docs/caddyfile/options#log)
+
 ## Zaxiralash va sinovdan tiklash
 
 Zaxira katalogini shifrlangan mahalliy diskka yo‘naltiring va alohida ruxsat bilan saqlang. Keyingi nusxalarni ham O‘zbekiston hududidagi himoyalangan saqlash joyiga yozing. Veb so‘rovlari va fon vazifalaridan yozuvlar kelmasligi uchun zaxira olinayotganda Caddy, API va botni vaqtincha to‘xtating. PostGIS va S3 nusxa olinayotganda ishlaydi.

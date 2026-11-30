@@ -1,6 +1,9 @@
 {
 	admin off
 	skip_install_trust
+	log {
+		exclude http.log.error
+	}
 }
 
 (headers) {

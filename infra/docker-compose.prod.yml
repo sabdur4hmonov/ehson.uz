@@ -11,6 +11,12 @@ x-storage-env: &storage-env
   S3_PRIVATE_BUCKET: ${S3_PRIVATE_BUCKET:-ehson-private}
   S3_PUBLIC_BUCKET: ${S3_PUBLIC_BUCKET:-ehson-public}
 
+x-frontend-health: &frontend-health
+  interval: 10s
+  timeout: 4s
+  retries: 12
+  start_period: 10s
+
 services:
   db:
     restart: unless-stopped
@@ -129,6 +135,9 @@ services:
     depends_on:
       api:
         condition: service_healthy
+    healthcheck:
+      <<: *frontend-health
+      test: [CMD, node, '-e', "fetch('http://127.0.0.1:3000/',{signal:AbortSignal.timeout(3000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
     networks: [edge]
 
   admin:
@@ -139,6 +148,9 @@ services:
     depends_on:
       api:
         condition: service_healthy
+    healthcheck:
+      <<: *frontend-health
+      test: [CMD, node, '-e', "fetch('http://127.0.0.1:3002/login',{signal:AbortSignal.timeout(3000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
     networks: [edge]
 
   bot:
@@ -174,7 +186,15 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
-    depends_on: [web, admin, api, storage]
+    depends_on:
+      web:
+        condition: service_healthy
+      admin:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+      storage:
+        condition: service_healthy
     networks: [edge, private]
 
   storage-backup:
