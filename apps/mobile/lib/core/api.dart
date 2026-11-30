@@ -92,6 +92,20 @@ class Api {
     await dio.delete<void>(path, options: options);
   });
 
+  Future<Json> privateMultipart(
+    String path,
+    FormData Function() payload, {
+    CancelToken? cancelToken,
+  }) => _withSession((options) async {
+    final response = await dio.post<Json>(
+      path,
+      data: payload(),
+      options: options.copyWith(followRedirects: false),
+      cancelToken: cancelToken,
+    );
+    return response.data!;
+  });
+
   Future<List<int>> privateDownload(
     String path, {
     Map<String, String>? query,

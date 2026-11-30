@@ -126,7 +126,7 @@ flutter run --dart-define=API_URL=http://10.0.2.2:3001 --dart-define=MOCK_MYID=t
 ### M14 — Qo'shimchalar
 - [x] Kompaniyalar kabineti (team donations, yearly PDF report).
 - [x] "Osilgan non" (partner bakeries, prepaid items, one-time QR, partner scan, monthly settlement).
-- [ ] Ovozli ariza (Uzbek speech-to-text interface + stub; user always confirms text).
+- [x] Ovozli ariza (Uzbek speech-to-text interface + stub; user always confirms text).
 - [ ] Qon donorligi (donor card, requests only from verified hospitals, nearby matching, 60-day cooldown).
 - [ ] Natura ehson (item offers/requests, volunteer delivery).
 - [ ] Meros hisoblagich (Hanafi, in `packages/shared`, extensive tests, UI "tekshiruvda").

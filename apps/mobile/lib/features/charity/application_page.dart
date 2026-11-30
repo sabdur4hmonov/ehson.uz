@@ -10,6 +10,7 @@ import '../../core/i18n.dart';
 import '../prayer/prayer_config.dart';
 import '../settings/settings_page.dart';
 import 'charity.dart';
+import 'voice_application.dart';
 
 final applicationIdentity = FutureProvider.autoDispose<bool>((ref) async {
   if (!ref.watch(signedIn)) return false;
@@ -108,6 +109,22 @@ class _ApplicationPageState extends ConsumerState<ApplicationPage> {
     });
   }
 
+  Future<void> addVoiceText() async {
+    final text = await showDialog<String>(
+      context: context,
+      builder: (context) => const VoiceApplicationDialog(),
+    );
+    if (!mounted || text == null) return;
+    final prior = purpose.text.trim();
+    final combined = prior.isEmpty ? text : '$prior\n$text';
+    if (combined.length > 4000) {
+      setState(() => feedback = 'voiceTooLong');
+      return;
+    }
+    purpose.text = combined;
+    setState(() => feedback = null);
+  }
+
   Future<void> uploadDocument() => perform((api) async {
     final file = await openFile(
       acceptedTypeGroups: const [
@@ -171,6 +188,12 @@ class _ApplicationPageState extends ConsumerState<ApplicationPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (ref.watch(voiceApplicationEnabled).valueOrNull == true)
+                OutlinedButton.icon(
+                  onPressed: busy ? null : addVoiceText,
+                  icon: const Icon(Icons.mic_none_outlined),
+                  label: Text(copy['voiceApplication']),
+                ),
               for (final (controller, label, min, max) in [
                 (title, 'applicationTitle', 3, 150),
                 (purpose, 'applicationPurpose', 5, 4000),
@@ -179,6 +202,7 @@ class _ApplicationPageState extends ConsumerState<ApplicationPage> {
                 TextFormField(
                   controller: controller,
                   maxLength: max,
+                  maxLines: identical(controller, purpose) ? 4 : 1,
                   decoration: InputDecoration(labelText: copy[label]),
                   validator: (value) => (value?.trim().length ?? 0) < min
                       ? copy['applicationRequired']

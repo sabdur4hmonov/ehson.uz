@@ -247,6 +247,6 @@ Karta imkoniyatlari:
 | **Qurbonlik va fitr yig'ish** (mavsumiy) | Vaqf fondi bilan birga | 🟡 |
 | **Mahalla e'lonlari** (janoza, xatm, ma'raka) | Kundalik foydalanishni oshiradi | 🔵 |
 | **Chet eldagi vatandoshlar rejimi** | Ular ko'p ehson qiladi; namoz vaqtlari ham chet el shaharlari uchun | 🟡 |
-| **Ovozli rejim / katta shrift** | Keksalar uchun | 🟢 |
+| **Ovozli ariza / katta shrift** | Keksalar uchun. Sinov adapteri qo‘shildi, arizaga faqat foydalanuvchi tasdiqlagan matn o‘tadi. | 🟢 |
 | **3 til** — O'zbek (lotin + kirill), rus | Butun aholini qamrab olish | 🟢 |
 | **Oflayn ishlash** | Namoz vaqtlari internetsiz ham ishlashi kerak | 🟢 |

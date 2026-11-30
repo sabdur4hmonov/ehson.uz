@@ -634,6 +634,38 @@ const fakeId = randomUUID();
     }
   }, 60_000);
 
+  it('restricts voice draft transcription to verified applicants in the mock environment', async () => {
+    const applicant = await auth(['BENEFICIARY']);
+    const pending = await auth(['BENEFICIARY']);
+    const donor = await auth(['DONOR']);
+    await db.user.update({ where: { id: pending.id }, data: { myidVerified: false } });
+    const api = request(app.getHttpServer());
+    const mode = '/voice-applications/config';
+    const path = '/voice-applications/transcriptions';
+    const upload = (header: string, bytes: Buffer, contentType = 'audio/pcm') =>
+      api.post(path).set('Authorization', header).attach('audio', bytes, { filename: 'fixture.pcm', contentType });
+    const sample = Buffer.from([0, 0, 1, 0, 2, 0, 3, 0]);
+    await api.get(mode).expect(401);
+    await api.get(mode).set('Authorization', donor.header).expect(403);
+    await api.get(mode).set('Authorization', pending.header).expect(200, { enabled: false });
+    await api.get(mode).set('Authorization', applicant.header).expect(200, { enabled: true });
+    await upload(pending.header, sample).expect(403);
+    await upload(applicant.header, sample, 'text/plain').expect(400);
+    await upload(applicant.header, Buffer.alloc(1)).expect(400);
+    await upload(applicant.header, Buffer.alloc(1_920_002)).expect(413);
+    const response = await upload(applicant.header, sample).expect(201).expect('Cache-Control', 'private, no-store');
+    expect(response.body).toEqual({ source: 'MOCK', text: expect.stringContaining('Sinov matni') });
+    const existing = process.env.NODE_ENV;
+    try {
+      process.env.NODE_ENV = 'production';
+      await api.get(mode).set('Authorization', applicant.header).expect(200, { enabled: false });
+      await upload(applicant.header, sample).expect(503);
+    } finally {
+      if (existing === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = existing;
+    }
+  });
+
   it('accepts GPS evidence from an assigned MyID volunteer and credits hours after independent approval', async () => {
     const applicant = await auth(['BENEFICIARY']);
     const volunteer = await auth(['DONOR', 'ADMIN']);

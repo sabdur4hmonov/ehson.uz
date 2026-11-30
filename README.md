@@ -101,6 +101,8 @@ Mobil ilovaning «Ehson» bo‘limidan ochiq homiylik profillari, oylik sinov ob
 
 Talaba arizasi uchun mobil ilovada «Talaba kontrakti» tanlanadi va universitet kontrakti yuklanadi. Admin panelida shu toifadagi arizalarga universitet oluvchisi biriktiriladi.
 
+Mahalliy muhitda MyID tasdiqlangan arizachi «Ovozli ariza» orqali bir daqiqagacha ovoz yozishi mumkin. Yozuv matnga aylantirish tugmasi bosilganda jo‘natiladi. Sinov adapteri namunaviy matn qaytaradi. Arizachi matnni tahrirlaydi va tasdiqlagach u ariza tavsifiga qo‘shiladi. Ovoz faylga yozilmaydi. Sinov adapteri ishlab chiqarish muhitida o‘chiq.
+
 ## Ko‘ngillilar
 
 Mobil ilovada «Yana» bo‘limidan ko‘ngilli profili ochiladi. MyID tasdiqlangach hudud va ko‘nikmalar tanlanadi. Administrator profilni tasdiqlaydi va `/docs` dagi `volunteers` amallari orqali joyida tekshiruvni biriktiradi. Hisobot yuborilganda qurilma joylashuvi va server vaqti qayd etiladi. Administrator dalilni tasdiqlagach to‘rtinchi bosqich belgilanadi va xizmat daqiqalari hisobga olinadi.

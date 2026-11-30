@@ -22,6 +22,7 @@ import { StorageModule } from './storage';
 import { TelegramModule } from './telegram';
 import { TransparencyModule } from './transparency';
 import { VerificationModule } from './verification';
+import { VoiceApplicationsModule } from './voice-applications';
 import { VolunteersModule } from './volunteers';
 import { ZakatModule } from './zakat';
 
@@ -34,6 +35,7 @@ import { ZakatModule } from './zakat';
     AdministrationModule,
     CampaignsModule,
     VerificationModule,
+    VoiceApplicationsModule,
     VolunteersModule,
     DonationsModule,
     DonationGroupsModule,
