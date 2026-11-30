@@ -186,6 +186,12 @@ API, veb, admin va bot konteynerlarini yig‘ish, O‘zbekistondagi serverni soz
 
 Monitoring, ruxsatlar, audit va mahalliy yuklama sinovi [xavfsizlik yo‘riqnomasida](docs/security.md).
 
+## Mobil reliz materiallari
+
+[Do‘kon matnlari va Android ekranlari](docs/store/listing.md) hamda [Android va iOS imzolash yo‘riqnomasi](docs/release-signing.md).
+
+Yurist tekshiruvi uchun [maxfiylik siyosati o‘zbekcha](docs/privacy.uz.md), [maxfiylik siyosati ruscha](docs/privacy.ru.md), [foydalanish shartlari o‘zbekcha](docs/terms.uz.md) va [foydalanish shartlari ruscha](docs/terms.ru.md).
+
 ## AI agentlar uchun
 
 - [CODEX.md](CODEX.md) — Codex uchun yagona ish fayli: qoidalar, holat, ishlar ro'yxati

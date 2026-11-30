@@ -4,6 +4,16 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val uploadKeystore = providers.environmentVariable("EHSON_ANDROID_KEYSTORE").orNull
+val uploadStorePassword = providers.environmentVariable("EHSON_ANDROID_STORE_PASSWORD").orNull
+val uploadKeyAlias = providers.environmentVariable("EHSON_ANDROID_KEY_ALIAS").orNull
+val uploadKeyPassword = providers.environmentVariable("EHSON_ANDROID_KEY_PASSWORD").orNull
+val signingValues = listOf(uploadKeystore, uploadStorePassword, uploadKeyAlias, uploadKeyPassword)
+val hasUploadKey = signingValues.any { it != null }
+require(!hasUploadKey || signingValues.none { it.isNullOrBlank() }) {
+    "Set all four EHSON_ANDROID signing variables. See docs/release-signing.md."
+}
+
 android {
     namespace = "uz.ehson.mobile"
     compileSdk = flutter.compileSdkVersion
@@ -30,11 +40,21 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasUploadKey) {
+            create("upload") {
+                storeFile = uploadKeystore?.let { file(it) }
+                storePassword = uploadStorePassword
+                keyAlias = uploadKeyAlias
+                keyPassword = uploadKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("upload")
+            proguardFiles("proguard-rules.pro")
         }
     }
 }
@@ -47,6 +67,11 @@ kotlin {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    constraints {
+        // These releases bring the matching 16 KB-aligned native dependency.
+        implementation("com.google.mlkit:pose-detection:18.0.0-beta5")
+        implementation("com.google.mlkit:pose-detection-accurate:18.0.0-beta5")
+    }
 }
 
 flutter {

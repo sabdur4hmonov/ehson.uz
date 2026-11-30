@@ -135,6 +135,8 @@ flutter run --dart-define=API_URL=http://10.0.2.2:3001 --dart-define=MOCK_MYID=t
 - [x] Dockerfiles (api, web, admin, bot), `infra/docker-compose.prod.yml`, deploy guide for an Uzbekistan-hosted server, TLS, backups + restore test.
 - [x] Sentry/Grafana, OWASP checklist, dependency audit, authz tests for every endpoint, load test (feed, donation webhook).
 - [ ] Privacy policy + terms drafts (uz/ru) marked "yurist tekshiruvi kerak"; store listing texts/screenshots prepared (not published); release signing guide.
+  - [x] Uzbek and Russian legal drafts, store copy, eight Android phone screenshots, and the Android/iOS signing guide.
+  - [ ] Native iPhone and iPad screenshots. Capture requires a macOS/Xcode environment.
 
 ### Out of scope
 Islamic bank card, real contract-based integrations (Click, Payme, Uzum, MyID, Ijtimoiy reyestr, SMS gateway), blockchain, public leaderboards.

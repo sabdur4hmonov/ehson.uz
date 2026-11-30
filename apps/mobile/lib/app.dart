@@ -154,6 +154,9 @@ class EhsonApp extends ConsumerWidget {
     final size = ref.watch(fontSize);
     return MaterialApp.router(
       title: 'ehson.uz',
+      debugShowCheckedModeBanner: !const bool.fromEnvironment(
+        'STORE_SCREENSHOTS',
+      ),
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff1b6a4a)),
         scaffoldBackgroundColor: const Color(0xfff6faf7),
