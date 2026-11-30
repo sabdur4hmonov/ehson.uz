@@ -11,3 +11,7 @@ onlyBuiltDependencies:
   - esbuild
   - prisma
   - sharp
+overrides:
+  'next>postcss': ^8.5.23
+  '@prisma/config>deepmerge-ts': ^8.0.0
+  '@prisma/config>effect': ^3.22.1

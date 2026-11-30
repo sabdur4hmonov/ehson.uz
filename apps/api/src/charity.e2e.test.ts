@@ -2,7 +2,9 @@ import { execFileSync } from 'node:child_process';
 import { createHmac, randomInt, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import type { AddressInfo } from 'node:net';
-import type { INestApplication } from '@nestjs/common';
+import { RequestMethod, type INestApplication } from '@nestjs/common';
+import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
+import { MetadataScanner, ModulesContainer, Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import { DAY_MS, type Role } from '@ehson/shared';
@@ -10,6 +12,7 @@ import { PDFDocument } from 'pdf-lib';
 import request from 'supertest';
 import { WebSocket } from 'ws';
 import { AppModule } from './app';
+import { accessPolicy } from './auth';
 import { CampaignService } from './campaigns';
 import { Clock, Database } from './core';
 import * as companyReport from './company-report';
@@ -66,9 +69,71 @@ const fakeId = randomUUID();
     jest.spyOn(app.get(Storage), 'get').mockResolvedValue('http://localhost/fixture-read');
     jest.spyOn(app.get(Storage), 'delete').mockResolvedValue(undefined);
     configure(app);
-    await app.init();
+    await app.listen(0, '127.0.0.1');
     db = app.get(Database);
     jwt = app.get(JwtService);
+  }, 60_000);
+
+  it('checks the access policy of every registered controller endpoint', async () => {
+    const reflector = app.get(Reflector);
+    const scanner = new MetadataScanner();
+    const endpoints = [...app.get(ModulesContainer).values()].flatMap((module) =>
+      [...module.controllers.values()].flatMap(({ metatype }) => {
+        if (!metatype) return [];
+        const prototype: Record<string, unknown> = metatype.prototype;
+        return scanner.getAllMethodNames(prototype).flatMap((name) => {
+          const handler = prototype[name];
+          if (typeof handler !== 'function') return [];
+          const method: RequestMethod | undefined = Reflect.getMetadata(METHOD_METADATA, handler);
+          if (method === undefined) return [];
+          const base: string | string[] = Reflect.getMetadata(PATH_METADATA, metatype);
+          const subpath: string | string[] = Reflect.getMetadata(PATH_METADATA, handler);
+          return [base].flat().flatMap((root) => [subpath].flat().map((path) => ({
+            method: RequestMethod[method],
+            path: '/' + [root, path].join('/').split('/').filter(Boolean).join('/'),
+            ...accessPolicy(reflector, [handler, metatype]),
+          })));
+        });
+      }),
+    );
+
+    expect(endpoints.length).toBeGreaterThan(90);
+    expect(endpoints.filter(({ isPublic }) => isPublic).map(({ method, path }) => `${method} ${path}`).sort()).toEqual([
+      'GET /bakery/offers', 'GET /campaigns', 'GET /campaigns/:id', 'GET /campaigns/announcements',
+      'GET /donations/mock/:id', 'GET /hashar', 'GET /hashar/:id', 'GET /health', 'GET /health/live',
+      'GET /health/ready', 'GET /khatms', 'GET /khatms/:id', 'GET /mosques/nearby', 'GET /natura/listings',
+      'GET /orphans', 'GET /orphans/:id', 'GET /reports/:id/attachment', 'GET /reports/campaign/:campaignId',
+      'GET /sos/config', 'GET /transparency', 'GET /worship/ramadan', 'POST /auth/login', 'POST /auth/otp',
+      'POST /auth/refresh', 'POST /auth/revoke', 'POST /donations', 'POST /donations/mock/:id',
+      'POST /donations/webhook/mock', 'POST /inheritance/calculate', 'POST /telegram/bot/contact',
+      'POST /telegram/bot/language', 'POST /telegram/bot/preferences', 'POST /telegram/bot/publications/claim',
+      'POST /telegram/bot/publications/finish', 'POST /telegram/donations', 'POST /telegram/session',
+      'POST /zakat/calculate',
+    ].sort());
+
+    const api = request(app.getHttpServer());
+    const unprivileged = await auth([]);
+    const send = ({ method, path }: (typeof endpoints)[number]) => {
+      const url = path.replace(/:[A-Za-z0-9_]+/g, fakeId);
+      switch (method) {
+        case 'GET': return api.get(url);
+        case 'POST': return api.post(url);
+        case 'PUT': return api.put(url);
+        case 'PATCH': return api.patch(url);
+        case 'DELETE': return api.delete(url);
+        default: throw new Error(`Unhandled endpoint ${method} ${path}`);
+      }
+    };
+
+    for (const endpoint of endpoints.filter(({ isPublic }) => !isPublic)) {
+      const { method, path, roles } = endpoint;
+      const anonymous = await send(endpoint);
+      expect({ method, path, status: anonymous.status }).toEqual({ method, path, status: 401 });
+      if (roles?.length) {
+        const disallowed = await send(endpoint).set('Authorization', unprivileged.header);
+        expect({ method, path, status: disallowed.status }).toEqual({ method, path, status: 403 });
+      }
+    }
   }, 60_000);
 
   it('protects private Khatm rooms, releases reserved parts and notifies participants once', async () => {
@@ -161,7 +226,6 @@ const fakeId = randomUUID();
         skills: ['FIRST_AID'],
       })),
     });
-    await app.listen(0, '127.0.0.1');
     const server = app.getHttpServer();
     const api = request(server);
     const point = { lat: 41.3011, lng: 69.2013 };
@@ -477,6 +541,38 @@ const fakeId = randomUUID();
     } finally {
       clock = previous;
     }
+  }, 60_000);
+
+  it('settles concurrent callbacks once and stops allocation when the campaign is funded', async () => {
+    const fund = await fixtureFund();
+    const beneficiary = await auth(['BENEFICIARY']);
+    const campaign = await db.campaign.create({ data: {
+      fundId: fund.id, beneficiaryId: beneficiary.id, title: 'Fixture concurrent payments',
+      purpose: 'Fixture purpose', region: 'Test', category: 'FOOD', riskLevel: 'OTHER',
+      targetTiyin: 300_000n, deadline: new Date(+clock + DAY_MS),
+      state: 'COLLECTING', announcedAt: new Date(+clock - DAY_MS),
+    } });
+    const api = request(app.getHttpServer());
+    const payments: string[] = [];
+    for (let index = 0; index < 4; index++) {
+      const created = await api.post('/donations').send({
+        campaignId: campaign.id, type: 'SADAQA', amountTiyin: '100000', provider: 'mock',
+      }).expect(201);
+      payments.push(String(created.body.id));
+    }
+    const confirm = (providerTxId: string) => {
+      const token = createHmac('sha256', testSecret).update(providerTxId).digest('hex');
+      return api.post('/donations/webhook/mock').send({ providerTxId, token }).expect(201);
+    };
+    const settled = await Promise.all(payments.map(confirm));
+    expect(settled.map(({ body }) => body.status).sort()).toEqual([
+      'PAID', 'PAID', 'PAID', 'PAID_UNALLOCATED',
+    ]);
+    const replays = await Promise.all(payments.map(confirm));
+    expect(replays.map(({ body }) => body.status)).toEqual(settled.map(({ body }) => body.status));
+    expect(await db.campaign.findUniqueOrThrow({ where: { id: campaign.id } })).toMatchObject({
+      state: 'FUNDED', collectedTiyin: 300_000n, zakatCollectedTiyin: 0n,
+    });
   }, 60_000);
 
   it('reports only allocated company donations in the selected Tashkent year', async () => {

@@ -172,7 +172,7 @@ async function main() {
       const lat = 41.26 + Math.floor(index / 5) * 0.037;
       await tx.$executeRaw`UPDATE "Mosque" SET location = ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography WHERE id = ${id} AND location IS NULL`;
     }
-  });
+  }, { timeout: 60_000 });
 }
 
 void main()

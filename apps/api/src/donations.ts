@@ -17,7 +17,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiProperty, ApiTags } from '@nestjs/swagger';
-import type { Campaign, Donation, Prisma } from '@prisma/client';
+import { Prisma, type Campaign, type Donation } from '@prisma/client';
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { IsIn, IsOptional, IsUUID, Matches } from 'class-validator';
 import { formatMoney, validateDonation, type Locale } from '@ehson/shared';
@@ -206,13 +206,22 @@ export class DonationsService {
   async callback(provider: ProviderName, { providerTxId, token }: CallbackDto) {
     this.providers[provider].verify(providerTxId, token);
     return this.db.atomic(async (tx) => {
+      const [payment] = await tx.$queryRaw<{ id: string }[]>`
+        SELECT id FROM "Donation"
+        WHERE provider = ${provider} AND "providerTxId" = ${providerTxId}
+        FOR NO KEY UPDATE
+      `;
+      if (!payment) throw new NotFoundException('NOT_FOUND');
       const donation = await tx.donation.findUniqueOrThrow({
-        where: { provider_providerTxId: { provider, providerTxId } },
-        include: { campaign: true },
+        where: { id: payment.id },
       });
-      const { campaign } = donation;
       if (['PAID', 'PAID_UNALLOCATED', 'REFUNDED'].includes(donation.status))
         return { status: donation.status };
+      // Read the campaign after taking its row lock so concurrent payments see the latest total.
+      await tx.$queryRaw`
+        SELECT id FROM "Campaign" WHERE id = ${donation.campaignId} FOR NO KEY UPDATE
+      `;
+      const campaign = await tx.campaign.findUniqueOrThrow({ where: { id: donation.campaignId } });
       const now = this.clock.now();
       if (!this.canAllocate(campaign, donation, now)) {
         await tx.donation.update({
@@ -227,7 +236,7 @@ export class DonationsService {
       }
       await this.allocate(tx, campaign, donation, now);
       return { status: 'PAID' };
-    });
+    }, Prisma.TransactionIsolationLevel.ReadCommitted);
   }
 
   private canAllocate(campaign: Campaign, donation: Donation, now: Date) {

@@ -21,7 +21,7 @@ Ehtiyojmandlarning arizalari tekshiriladi va tasdiqlangan e’lonlar shoshilinch
 
 ## Mahalliy ishga tushirish
 
-Node.js 22 yoki yangi versiya, Corepack yoki pnpm 10.17.1, Docker Desktop va Flutter 3.47 stable yoki yangi versiya kerak. Android uchun Android SDK va emulyator, iOS uchun macOS va Xcode kerak.
+Node.js 22.12+ yoki 24 LTS, Corepack yoki pnpm 10.17.1, Docker Desktop va Flutter 3.47 stable yoki yangi versiya kerak. Android uchun Android SDK va emulyator, iOS uchun macOS va Xcode kerak.
 
 Toza nusxani tekshirishda repozitoriyni alohida katalogga klonlang. Masalan, uni amaldagi nusxa yoniga qo‘ying va buyruqlarni klon ildizidan bajaring.
 
@@ -183,6 +183,8 @@ Ruxsatli namoz taqvimini qo‘shish va oflayn hisob bilan solishtirish tartibi [
 ## Server konfiguratsiyasi
 
 API, veb, admin va bot konteynerlarini yig‘ish, O‘zbekistondagi serverni sozlash, TLS hamda zaxiradan tiklash bo‘yicha [server yo‘riqnomasi](docs/deploy.md).
+
+Monitoring, ruxsatlar, audit va mahalliy yuklama sinovi [xavfsizlik yo‘riqnomasida](docs/security.md).
 
 ## AI agentlar uchun
 

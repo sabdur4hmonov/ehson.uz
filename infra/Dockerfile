@@ -47,7 +47,7 @@ USER node
 CMD ["node", "dist/main.js"]
 
 FROM workspace AS web-build
-RUN pnpm --filter web build && mkdir -p apps/web/public
+RUN NEXT_STANDALONE=1 pnpm --filter web build && mkdir -p apps/web/public
 
 FROM base AS web
 ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 NEXT_TELEMETRY_DISABLED=1
@@ -59,7 +59,7 @@ USER node
 CMD ["node", "apps/web/server.js"]
 
 FROM workspace AS admin-build
-RUN pnpm --filter admin build && mkdir -p apps/admin/public
+RUN NEXT_STANDALONE=1 pnpm --filter admin build && mkdir -p apps/admin/public
 
 FROM base AS admin
 ENV NODE_ENV=production PORT=3002 HOSTNAME=0.0.0.0 NEXT_TELEMETRY_DISABLED=1

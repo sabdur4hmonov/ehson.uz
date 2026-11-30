@@ -29,6 +29,16 @@ const open = Symbol('open');
 export const Public = () => SetMetadata(open, true);
 export const Roles = (...roles: Actor['roles']) =>
   SetMetadata(routeRoles, roles);
+type RouteTarget = ReturnType<ExecutionContext['getHandler']>;
+export function accessPolicy(
+  reflector: Reflector,
+  sources: [RouteTarget, RouteTarget],
+) {
+  return {
+    isPublic: reflector.getAllAndOverride<boolean>(open, sources) ?? false,
+    roles: reflector.getAllAndOverride<Actor['roles']>(routeRoles, sources),
+  };
+}
 export const CurrentActor = createParamDecorator(
   (_data, context: ExecutionContext): Actor | undefined =>
     context.switchToHttp().getRequest<{ actor?: Actor }>().actor,
@@ -43,8 +53,10 @@ export class AuthGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext) {
-    const sources = [context.getHandler(), context.getClass()];
-    const isPublic = this.reflector.getAllAndOverride<boolean>(open, sources);
+    const { isPublic, roles } = accessPolicy(this.reflector, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
     const request = context
       .switchToHttp()
       .getRequest<{ headers: { authorization?: string }; actor?: Actor }>();
@@ -67,10 +79,6 @@ export class AuthGuard implements CanActivate {
       select: { id: true, roles: true, myidVerified: true },
     });
     if (!actor) throw new UnauthorizedException('AUTH_REQUIRED');
-    const roles = this.reflector.getAllAndOverride<Actor['roles']>(
-      routeRoles,
-      sources,
-    );
     if (roles && !actor.roles.some((role) => roles.includes(role)))
       throw new ForbiddenException('ROLE_REQUIRED');
     request.actor = actor;

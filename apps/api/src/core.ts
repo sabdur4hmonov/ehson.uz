@@ -15,6 +15,7 @@ import {
 import { Prisma, PrismaClient } from '@prisma/client';
 import Redis from 'ioredis';
 import type { Response } from 'express';
+import { reportOperationalError } from './observability';
 
 export interface Actor {
   id: string;
@@ -45,12 +46,11 @@ export class Database extends PrismaClient implements OnModuleDestroy {
 
   async atomic<T>(
     work: (tx: Prisma.TransactionClient) => Promise<T>,
+    isolationLevel: Prisma.TransactionIsolationLevel = Prisma.TransactionIsolationLevel.Serializable,
   ): Promise<T> {
     for (let attempt = 0; attempt < 4; attempt++) {
       try {
-        return await this.$transaction(work, {
-          isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
-        });
+        return await this.$transaction(work, { isolationLevel });
       } catch (error) {
         if (
           !(error instanceof Prisma.PrismaClientKnownRequestError) ||
@@ -129,6 +129,7 @@ export class SafeErrors implements ExceptionFilter {
   catch(error: unknown, host: ArgumentsHost) {
     const response = host.switchToHttp().getResponse<Response>();
     if (error instanceof HttpException) {
+      if (error.getStatus() >= 500) reportOperationalError('api-request-failed');
       const payload = error.getResponse();
       const code =
         typeof payload === 'string'
@@ -158,6 +159,7 @@ export class SafeErrors implements ExceptionFilter {
       event: 'request-failed',
       type: error instanceof Error ? error.name : 'Unknown',
     });
+    reportOperationalError('api-request-failed');
     response.status(500).json({ code: 'INTERNAL_ERROR' });
   }
 }

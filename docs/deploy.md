@@ -45,6 +45,8 @@ node infra/ops/snapshot.mjs backup snapshot-2026-11-30
 compose up -d --wait
 ```
 
+Telegram profili ishlatilgan muhitda zaxiradan so‘ng `compose --profile telegram up -d bot` buyrug‘i botni qayta ishga tushiradi.
+
 Skript PostgreSQL arxivi, ikki bucket obyektlari va fayllarning SHA-256 nazorat yig‘indilarini yozadi. Muvaffaqiyatli nusxada `manifest.json` mavjud. Zaxira katalogini xizmatlarning ommaviy resurs katalogiga joylashtirmang. Infratuzilma sozlamasi, server kalitlari va vaqt bo‘yicha tiklash siyosati alohida boshqariladi.
 
 `restore-test` mavjud bazaga yozmaydi. Tiklashdan avval manifestni tekshiradi, so‘ng yangi `_restore_test` bazasi va yopiq sinov bucketlarini yaratadi. Zaxiralash va tiklash mashqi alohida mahalliy yoki sinov Compose loyihasida bajariladi.

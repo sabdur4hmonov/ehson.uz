@@ -10,6 +10,7 @@ import { CampaignService, CampaignsModule } from './campaigns';
 import { Database } from './core';
 import { DonationPlans, DonationPlansModule } from './donation-plans';
 import { Khatms, KhatmsModule } from './khatms';
+import { reportOperationalError } from './observability';
 import { SosModule } from './sos';
 import { SosAlerts } from './sos-alerts';
 
@@ -58,12 +59,14 @@ class CampaignJobs implements OnApplicationBootstrap, OnApplicationShutdown {
     this.queue.on('error', () =>
       this.logger.warn({ event: 'campaign-queue-unavailable' }),
     );
-    this.worker.on('error', () =>
-      this.logger.error({ event: 'campaign-worker-unavailable' }),
-    );
-    this.worker.on('failed', () =>
-      this.logger.error({ event: 'campaign-job-failed' }),
-    );
+    this.worker.on('error', () => {
+      this.logger.error({ event: 'campaign-worker-unavailable' });
+      reportOperationalError('campaign-job-failed');
+    });
+    this.worker.on('failed', () => {
+      this.logger.error({ event: 'campaign-job-failed' });
+      reportOperationalError('campaign-job-failed');
+    });
     const opts = {
       removeOnComplete: 20,
       removeOnFail: 100,

@@ -6,6 +6,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { AppModule } from './app';
 import { SafeErrors } from './core';
+import { configureMetrics, monitorErrors, reportOperationalError } from './observability';
 
 export function configure(app: INestApplication) {
   const proxy = process.env.TRUST_PROXY?.trim();
@@ -18,6 +19,7 @@ export function configure(app: INestApplication) {
       .map((value) => value.trim())
       .filter(Boolean) ?? [];
   app.use(helmet());
+  configureMetrics(app);
   app.enableCors({ origin: origins });
   app.useGlobalFilters(new SafeErrors());
   app.useGlobalPipes(
@@ -31,6 +33,7 @@ export function configure(app: INestApplication) {
 }
 
 async function main() {
+  monitorErrors();
   const app = await NestFactory.create(AppModule, {
     logger: ['error', 'warn'],
     abortOnError: false,
@@ -58,6 +61,7 @@ async function main() {
 
 if (require.main === module)
   void main().catch(() => {
+    reportOperationalError('api-startup-failed');
     process.stderr.write(
       JSON.stringify({ event: 'api-startup-failed' }) + '\n',
     );
