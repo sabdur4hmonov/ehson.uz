@@ -19,6 +19,7 @@ import 'features/dhikr/dhikr.dart';
 import 'features/hashar/hashar_page.dart';
 import 'features/khatm/khatm_page.dart';
 import 'features/mosques/mosques.dart';
+import 'features/natura/natura_page.dart';
 import 'features/prayer/prayer_page.dart';
 import 'features/prayer/prayer_config.dart';
 import 'features/prayer/prayer_widget.dart';
@@ -91,6 +92,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/giving', builder: (_, _) => const GivingOptionsPage()),
       GoRoute(path: '/bakery', builder: (_, _) => const BakeryPage()),
+      GoRoute(path: '/natura', builder: (_, _) => const NaturaPage()),
       GoRoute(
         path: '/blood',
         builder: (_, _) => const BloodPage(),

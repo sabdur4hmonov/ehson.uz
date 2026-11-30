@@ -6,25 +6,10 @@ import 'package:go_router/go_router.dart';
 import '../../core/api.dart';
 import '../../core/i18n.dart';
 import '../../core/location.dart';
+import '../../core/regions.dart';
 import '../settings/settings_page.dart';
 
 const _skills = ['FIELD_VISIT', 'FIRST_AID', 'LOGISTICS', 'EVENT_SUPPORT'];
-const _regions = [
-  'KARAKALPAKSTAN',
-  'ANDIJON',
-  'BUXORO',
-  'FARGONA',
-  'JIZZAX',
-  'NAMANGAN',
-  'NAVOIY',
-  'QASHQADARYO',
-  'SAMARQAND',
-  'SIRDARYO',
-  'SURXONDARYO',
-  'TOSHKENT',
-  'TOSHKENT_SHAHRI',
-  'XORAZM',
-];
 
 final volunteerWorkspace = FutureProvider.autoDispose((ref) async {
   final api = ref.watch(apiProvider);
@@ -215,7 +200,7 @@ class _VolunteerFormState extends ConsumerState<_VolunteerForm> {
                 isExpanded: true,
                 decoration: InputDecoration(labelText: copy['region']),
                 items: [
-                  for (final value in _regions)
+                  for (final value in ehsonRegions)
                     DropdownMenuItem(
                       value: value,
                       child: Text(copy['sponsorRegion_$value']),
@@ -245,7 +230,10 @@ class _VolunteerFormState extends ConsumerState<_VolunteerForm> {
         ),
       ),
       actions: [
-        FilledButton(onPressed: busy ? null : save, child: Text(copy['volunteerSave'])),
+        FilledButton(
+          onPressed: busy ? null : save,
+          child: Text(copy['volunteerSave']),
+        ),
       ],
     );
   }

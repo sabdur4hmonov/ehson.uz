@@ -742,6 +742,90 @@ const fakeId = randomUUID();
     }
   }, 60_000);
 
+  it('moderates in-kind listings and reserves inventory for a verified courier handover', async () => {
+    const staff = await auth(['ADMIN']);
+    const outsider = await auth(['ADMIN']);
+    const donor = await auth(['DONOR', 'ADMIN']);
+    const recipient = await auth(['BENEFICIARY']);
+    const unverified = await auth(['BENEFICIARY']);
+    const courier = await auth(['VOLUNTEER']);
+    const replacement = await auth(['VOLUNTEER']);
+    const fund = await fixtureFund();
+    await db.user.update({ where: { id: unverified.id }, data: { myidVerified: false } });
+    await db.fundStaff.createMany({
+      data: [staff, donor].map(({ id }) => ({ fundId: fund.id, userId: id })),
+    });
+    await db.volunteerProfile.createMany({
+      data: [courier, replacement].map(({ id }) => ({
+        userId: id, region: 'TOSHKENT', skills: ['LOGISTICS'], status: 'ACTIVE',
+      })),
+    });
+    const api = request(app.getHttpServer());
+    const draft = {
+      fundId: fund.id, itemName: 'Fixture books', category: 'BOOKS', unit: 'ITEM',
+      quantity: 1, region: 'TOSHKENT',
+    };
+    const postListing = (direction: string, header: string) =>
+      api.post('/natura/listings').set('Authorization', header).send({ ...draft, direction });
+    await postListing('REQUEST', unverified.header).expect(403);
+    const offer = await postListing('OFFER', donor.header).expect(201);
+    const requestListing = await postListing('REQUEST', recipient.header).expect(201);
+    const offerId = String(offer.body.id);
+    const requestId = String(requestListing.body.id);
+    const index = () => api.get('/natura/listings').expect(200);
+    expect((await index()).body).not.toContainEqual(expect.objectContaining({ id: offerId }));
+    const review = (id: string, header: string) =>
+      api.patch('/natura/staff/listings/' + id).set('Authorization', header).send({ approved: true });
+    await review(offerId, donor.header).expect(403);
+    await review(offerId, outsider.header).expect(403);
+    await review(offerId, staff.header).expect(200);
+    await review(requestId, staff.header).expect(200);
+    const listed = (await index()).body.find((entry: { id: string }) => entry.id === offerId);
+    expect(listed).toMatchObject({ quantity: 1, reservedQuantity: 0 });
+    expect(listed).not.toHaveProperty('ownerId');
+    const payload = {
+      offerId, requestId, quantity: 1, volunteerId: courier.id,
+      pickupSite: 'Fixture depot A', deliverySite: 'Fixture depot B',
+    };
+    const assign = () => api.post('/natura/staff/deliveries').set('Authorization', staff.header).send(payload);
+    const competing = await Promise.all([assign(), assign()]);
+    expect(competing.map(({ status }) => status).sort()).toEqual([201, 409]);
+    const first = String(competing.find(({ status }) => status === 201)!.body.id);
+    const cancel = (id: string) => api.post('/natura/staff/deliveries/' + id + '/cancel').set('Authorization', staff.header);
+    await cancel(first).expect(201, { state: 'CANCELLED' });
+    expect((await index()).body).toContainEqual(expect.objectContaining({ id: offerId, reservedQuantity: 0 }));
+    const assigned = await assign().expect(201);
+    const id = String(assigned.body.id);
+    const mine = async (header: string) => {
+      const data = await api.get('/natura/deliveries').set('Authorization', header)
+        .expect(200).expect('Cache-Control', 'private, no-store');
+      return data.body.find((entry: { id: string }) => entry.id === id);
+    };
+    const from = await mine(donor.header);
+    expect(from).toMatchObject({ role: 'OFFER', pickupSite: payload.pickupSite, handoverCode: expect.any(String) });
+    expect(from).not.toHaveProperty('deliverySite');
+    const to = await mine(recipient.header);
+    expect(to).toMatchObject({ role: 'REQUEST', deliverySite: payload.deliverySite, handoverCode: expect.any(String) });
+    expect(to).not.toHaveProperty('pickupSite');
+    expect(await mine(courier.header)).toMatchObject({
+      role: 'VOLUNTEER', pickupSite: payload.pickupSite, deliverySite: payload.deliverySite, handoverCode: null,
+    });
+    expect(await mine(outsider.header)).toBeUndefined();
+    const handover = (step: string, code: string, header: string) =>
+      api.post('/natura/deliveries/' + id + '/' + step).set('Authorization', header).send({ code });
+    await handover('dropoff', to.handoverCode, courier.header).expect(409);
+    await handover('pickup', to.handoverCode, courier.header).expect(403);
+    await handover('pickup', from.handoverCode, courier.header).expect(201, { state: 'PICKED_UP' });
+    await cancel(id).expect(409);
+    await api.patch('/natura/staff/deliveries/' + id).set('Authorization', staff.header)
+      .send({ volunteerId: replacement.id }).expect(200, { state: 'PICKED_UP' });
+    expect(await mine(courier.header)).toBeUndefined();
+    await handover('dropoff', to.handoverCode, courier.header).expect(404);
+    await handover('dropoff', to.handoverCode, replacement.header).expect(201, { state: 'DELIVERED' });
+    expect(await mine(recipient.header)).toMatchObject({ state: 'DELIVERED', handoverCode: null });
+    expect((await index()).body).not.toContainEqual(expect.objectContaining({ id: offerId }));
+  }, 60_000);
+
   it('accepts GPS evidence from an assigned MyID volunteer and credits hours after independent approval', async () => {
     const applicant = await auth(['BENEFICIARY']);
     const volunteer = await auth(['DONOR', 'ADMIN']);

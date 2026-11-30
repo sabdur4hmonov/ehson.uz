@@ -135,6 +135,8 @@ model User {
   sosBan SosBan?
   bakeryVouchers BakeryVoucher[]
   bloodResponses BloodResponse[]
+  inKindListings InKindListing[]
+  inKindDeliveries InKindDelivery[]
   sosReportsFiled SosAbuseReport[] @relation("SosReporter")
   sosReportsReceived SosAbuseReport[] @relation("SosReportTarget")
 }
@@ -148,6 +150,7 @@ model Fund {
   campaigns Campaign[]
   staff FundStaff[]
   orphanProfiles OrphanProfile[]
+  inKindListings InKindListing[]
 }
 
 enum OrphanAgeRange {
@@ -846,6 +849,83 @@ model BloodResponse {
   completedAt DateTime?
   @@unique([requestId, donorId])
   @@index([donorId, completedAt])
+}
+
+enum InKindDirection {
+  OFFER
+  REQUEST
+}
+
+enum InKindCategory {
+  CLOTHING
+  FOOD
+  APPLIANCES
+  BOOKS
+  HOUSEHOLD
+}
+
+enum InKindUnit {
+  ITEM
+  PACK
+  KILOGRAM
+}
+
+enum InKindListingStatus {
+  SUBMITTED
+  PUBLISHED
+  REJECTED
+  WITHDRAWN
+}
+
+enum InKindDeliveryStatus {
+  ASSIGNED
+  PICKED_UP
+  DELIVERED
+  CANCELLED
+}
+
+model InKindListing {
+  id String @id @default(uuid())
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  fundId String
+  fund Fund @relation(fields: [fundId], references: [id], onDelete: Restrict)
+  direction InKindDirection
+  category InKindCategory
+  unit InKindUnit
+  itemName String
+  region String
+  quantity Int
+  reservedQuantity Int @default(0)
+  state InKindListingStatus @default(SUBMITTED)
+  createdAt DateTime @default(now())
+  pickupDeliveries InKindDelivery[] @relation("InKindOffer")
+  receivedDeliveries InKindDelivery[] @relation("InKindRequest")
+  @@index([fundId, state, direction])
+  @@index([ownerId, createdAt])
+  @@index([state, category, region])
+}
+
+model InKindDelivery {
+  id String @id @default(uuid())
+  offerId String
+  offer InKindListing @relation("InKindOffer", fields: [offerId], references: [id], onDelete: Restrict)
+  requestId String
+  request InKindListing @relation("InKindRequest", fields: [requestId], references: [id], onDelete: Restrict)
+  volunteerId String
+  volunteer User @relation(fields: [volunteerId], references: [id], onDelete: Restrict)
+  quantity Int
+  state InKindDeliveryStatus @default(ASSIGNED)
+  pickupSite String
+  deliverySite String
+  pickupCode String?
+  deliveryCode String?
+  createdAt DateTime @default(now())
+  pickedUpAt DateTime?
+  deliveredAt DateTime?
+  @@index([offerId, createdAt])
+  @@index([requestId, createdAt])
+  @@index([volunteerId, state])
 }
 
 model Report {

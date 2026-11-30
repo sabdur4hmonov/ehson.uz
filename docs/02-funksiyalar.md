@@ -93,6 +93,8 @@ Qo'shimcha qoidalar:
 
 Pul emas, narsa: kiyim, oziq-ovqat, dori, maishiy texnika, kitob. Ko'ngillilar yetkazib beradi.
 
+Taklif va so‘rovlar fond tekshiruvidan keyin ochiladi. Fond mos miqdorni band qiladi va faqat tasdiqlangan ko‘ngilliga topshiriq beradi. Fond punktlarida olish va topshirish alohida kodlar bilan tasdiqlanadi. Dori vositalari yo‘nalishi uchun dorixona hamkorligi va huquqiy tartib alohida kelishiladi. [Dori vositalarini realizatsiya qilish tartibi](https://lex.uz/uz/acts/-3155768)
+
 ### A7. Vaqf (sadaqai joriya) 🔵
 
 Doimiy loyihalar: masjid ta'miri, quduq, maktab, kutubxona. "Vaqf" fondi bilan birga.

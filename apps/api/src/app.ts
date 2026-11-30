@@ -14,6 +14,7 @@ import { HasharModule } from './hashar';
 import { JobsModule } from './jobs';
 import { KhatmsModule } from './khatms';
 import { MosquesModule } from './mosques';
+import { NaturaModule } from './natura';
 import { OrphansModule } from './orphans';
 import { PayoutsModule } from './payouts';
 import { RamadanModule } from './ramadan';
@@ -46,6 +47,7 @@ import { ZakatModule } from './zakat';
     PayoutsModule,
     BakeryModule,
     BloodModule,
+    NaturaModule,
     RamadanModule,
     ReportsModule,
     SosModule,

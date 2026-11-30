@@ -91,6 +91,11 @@ class _CharityPageState extends ConsumerState<CharityPage> {
             title: Text(copy['bakery']),
             onTap: () => context.push('/bakery'),
           ),
+          ListTile(
+            leading: const Icon(Icons.inventory_2_outlined),
+            title: Text(copy['natura']),
+            onTap: () => context.push('/natura'),
+          ),
           DropdownButtonFormField<String>(
             initialValue: category,
             decoration: InputDecoration(labelText: copy['category']),

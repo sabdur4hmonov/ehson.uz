@@ -1,0 +1,16 @@
+const ehsonRegions = [
+  'KARAKALPAKSTAN',
+  'ANDIJON',
+  'BUXORO',
+  'FARGONA',
+  'JIZZAX',
+  'NAMANGAN',
+  'NAVOIY',
+  'QASHQADARYO',
+  'SAMARQAND',
+  'SIRDARYO',
+  'SURXONDARYO',
+  'TOSHKENT',
+  'TOSHKENT_SHAHRI',
+  'XORAZM',
+];

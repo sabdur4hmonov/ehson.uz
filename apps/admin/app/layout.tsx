@@ -59,6 +59,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
                   <Link href="/hashar">{text('hashar')}</Link>
                   <Link href="/bakery">{text('bakery')}</Link>
                   <Link href="/blood">{text('blood')}</Link>
+                  <Link href="/natura">{text('natura')}</Link>
                   {sos?.enabled && <Link href="/sos">{text('sos')}</Link>}
                   <Link href="/funds">{text('funds')}</Link>
                   <Link href="/payees">{text('payees')}</Link>

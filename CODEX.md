@@ -128,7 +128,7 @@ flutter run --dart-define=API_URL=http://10.0.2.2:3001 --dart-define=MOCK_MYID=t
 - [x] "Osilgan non" (partner bakeries, prepaid items, one-time QR, partner scan, monthly settlement).
 - [x] Ovozli ariza (Uzbek speech-to-text interface + stub; user always confirms text).
 - [x] Qon donorligi (donor card, requests only from verified hospitals, nearby matching, 60-day cooldown).
-- [ ] Natura ehson (item offers/requests, volunteer delivery).
+- [x] Natura ehson (item offers/requests, volunteer delivery).
 - [ ] Meros hisoblagich (Hanafi, in `packages/shared`, extensive tests, UI "tekshiruvda").
 
 ### M15 — Production readiness (no real deploy)

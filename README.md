@@ -135,6 +135,12 @@ Administrator oziq-ovqat e’lonini tasdiqlangan novvoy hamkorning tashkilot his
 
 Novvoy vakili mobil «Osilgan non» sahifasida QR kodni o‘qiydi yoki qo‘lda kiritadi. Administrator tugagan oy bo‘yicha berilgan mahsulotlarni hisob-kitobga qo‘shadi. Novvoyga to‘lovni odatdagi ikki administrator tasdiqlaydi.
 
+## Natura ehson
+
+Mobil «Ehson» bo‘limida kiyim, oziq-ovqat, maishiy texnika, kitob va ro‘zg‘or buyumlari taklifi yoki so‘rovi yaratiladi. Fondga biriktirilgan administrator e’lonni ko‘rib chiqadi va mos taklif hamda so‘rovga faol ko‘ngillini biriktiradi. Biriktirish ikkala e’lon uchun zarur miqdorni band qiladi.
+
+Mahsulot fond belgilagan punktlarda qabul qilinadi va topshiriladi. Taklif egasi olish kodi, so‘rov egasi topshirish kodini oladi. Ko‘ngilli har bir bosqichni tegishli kod bilan qayd qiladi.
+
 ## SOS sinovi
 
 SOS odatda o‘chirilgan. Mahalliy sinov uchun API’da `SOS_ENABLED=true`, `SOS_PILOT_LAT`, `SOS_PILOT_LNG` va `SOS_PILOT_RADIUS_METERS` ni sozlang. Mobil ilovani `--dart-define=SOS_PILOT=true` bilan ishga tushiring. API, PostGIS, Redis va vazifalar navbati ishlayotganida MyID tasdiqlangan akkaunt «Yana» bo‘limidan SOS’ni ochishi mumkin.
