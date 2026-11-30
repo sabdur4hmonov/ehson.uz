@@ -9,6 +9,8 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <application
         android:label="ehson.uz"
+        android:fullBackupContent="@xml/private_preferences_backup"
+        android:dataExtractionRules="@xml/private_preferences_transfer"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

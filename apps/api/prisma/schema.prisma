@@ -134,6 +134,7 @@ model User {
   sosNotices SosNotice[]
   sosBan SosBan?
   bakeryVouchers BakeryVoucher[]
+  bloodResponses BloodResponse[]
   sosReportsFiled SosAbuseReport[] @relation("SosReporter")
   sosReportsReceived SosAbuseReport[] @relation("SosReportTarget")
 }
@@ -283,6 +284,7 @@ model Payee {
   campaigns Campaign[]
   payouts Payout[]
   bakeryOffers BakeryOffer[]
+  bloodHospital BloodHospital?
 }
 
 model Campaign {
@@ -794,6 +796,56 @@ model BakerySettlement {
   payoutId String @unique
   payout Payout @relation(fields: [payoutId], references: [id], onDelete: Restrict)
   @@id([offerId, month])
+}
+
+enum BloodGroup {
+  O_POS
+  O_NEG
+  A_POS
+  A_NEG
+  B_POS
+  B_NEG
+  AB_POS
+  AB_NEG
+}
+
+model BloodHospital {
+  id String @id @default(uuid())
+  payeeId String @unique
+  payee Payee @relation(fields: [payeeId], references: [id], onDelete: Restrict)
+  locationName String
+  latitude Float
+  longitude Float
+  active Boolean @default(true)
+  verifiedAt DateTime
+  requests BloodRequest[]
+}
+
+model BloodRequest {
+  id String @id @default(uuid())
+  hospitalId String
+  hospital BloodHospital @relation(fields: [hospitalId], references: [id], onDelete: Restrict)
+  bloodGroup BloodGroup
+  needed Int
+  expiresAt DateTime
+  closedAt DateTime?
+  createdAt DateTime
+  responses BloodResponse[]
+  @@index([bloodGroup, expiresAt])
+  @@index([hospitalId, createdAt])
+}
+
+model BloodResponse {
+  id String @id @default(uuid())
+  requestId String
+  request BloodRequest @relation(fields: [requestId], references: [id], onDelete: Restrict)
+  donorId String
+  donor User @relation(fields: [donorId], references: [id], onDelete: Restrict)
+  createdAt DateTime
+  withdrawnAt DateTime?
+  completedAt DateTime?
+  @@unique([requestId, donorId])
+  @@index([donorId, completedAt])
 }
 
 model Report {

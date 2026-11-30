@@ -221,6 +221,7 @@ Sinov bitta sozlangan hududda ishga tushadi. Ko‘ngilli yaqin so‘rovlarni bir
 
 - "Shoshilinch qon kerak: II+ guruh, Toshkent, 1-shahar shifoxonasi" — shu guruhdagi yaqin donorlarga xabar
 - Donor kartochkasi: qon guruhi, oxirgi topshirgan sana
+- Tasdiqlangan shifoxona vakili ochgan so‘rovlar mos qon guruhiga va 25 km atrofidagi donorlarga ko‘rinadi. Donor kartasi qurilmada himoyalangan xotirada saqlanadi. Tibbiy ko‘rik va amaldagi oraliq shifoxonada tekshiriladi. [Qon donorligi nizomi](https://lex.uz/docs/-2320451)
 
 ---
 

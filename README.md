@@ -143,6 +143,12 @@ So‘rov avval taklif kodi orqali tasdiqlangan 3–5 yaqin kishiga yuboriladi. X
 
 Administrator panelidagi «SOS sinovi» bo‘limi shikoyatlarni ko‘rib chiqish va ayollar so‘rovlari uchun tekshirilgan ko‘ngillilarni belgilashga xizmat qiladi.
 
+## Qon donorligi
+
+Admin panelida qon xizmati hujjatlari tekshirilgan shifoxona va uning MyID tasdiqlangan vakili biriktiriladi. Vakil mobil ilovada qon guruhi, donorlar soni va so‘rov muddatini belgilaydi. Donor kartasidagi qon guruhi va kiritilgan sana shu qurilmaning himoyalangan xotirasida turadi. Kerakli guruh bo‘yicha yaqin so‘rovlarni topish tugmasi bosilganda joylashuv bir marta tekshiriladi.
+
+Ilova yaqin so‘rovlarga javob berish uchun kamida 60 kunlik tanaffusni qo‘llaydi. Shifoxona qon topshirishdan oldin tibbiy ko‘rik va amaldagi donorlik oralig‘ini tekshiradi. Donor beradigan kod orqali topshirilgan qon qayd qilinadi. [Qon donorligi nizomi](https://lex.uz/docs/-2320451)
+
 ## Tekshiruv
 
 ```powershell

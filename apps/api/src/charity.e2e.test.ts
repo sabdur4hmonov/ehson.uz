@@ -666,6 +666,82 @@ const fakeId = randomUUID();
     }
   });
 
+  it('matches nearby blood requests from licensed facilities and checks the 60-day contact interval', async () => {
+    const admin = await auth(['ADMIN']);
+    const clinician = await auth(['DONOR']);
+    const unrelated = await auth(['DONOR']);
+    const donors = await Promise.all([auth(['DONOR']), auth(['DONOR'])]);
+    const clinic = await db.payee.create({ data: {
+      type: 'CLINIC', name: 'Fixture clinic', bankAccount: '20208000100000000004',
+      contactUserId: clinician.id,
+    } });
+    const api = request(app.getHttpServer());
+    const previous = clock;
+    try {
+      clock = new Date('2027-05-15T12:00:00Z');
+      const point = { lat: 41.3, lng: 69.2 };
+      const license = { payeeId: clinic.id, ...point, locationName: 'Fixture desk', licenseVerified: true };
+      const enroll = (header: string, data: object) => api.post('/blood/staff/hospitals')
+        .set('Authorization', header).send(data);
+      await enroll(clinician.header, license).expect(403);
+      await enroll(admin.header, { ...license, licenseVerified: false }).expect(400);
+      const hospital = await enroll(admin.header, license).expect(201);
+      const hospitalId = String(hospital.body.id);
+      const requestBody = { hospitalId, bloodGroup: 'A_POS', needed: 1, expiresInHours: 48 };
+      const publish = (header: string, data = requestBody) => api.post('/blood/requests')
+        .set('Authorization', header).send(data);
+      await publish(unrelated.header).expect(403);
+      const opened = await publish(clinician.header).expect(201);
+      const id = String(opened.body.id);
+      const match = (header: string, data: object = {}) => api.post('/blood/matches').set('Authorization', header)
+        .send({ ...point, bloodGroup: 'A_POS', ...data });
+      await api.post('/blood/matches').send({ ...point, bloodGroup: 'A_POS' }).expect(401);
+      const reportTooRecent = await match(donors[0].header, { lastDonatedOn: '2027-05-04' }).expect(201);
+      expect(reportTooRecent.body).toMatchObject({ cooldownUntil: expect.any(String), requests: [] });
+      await match(donors[0].header, { lastDonatedOn: '2027-02-30' }).expect(400);
+      await match(donors[0].header, { bloodGroup: 'O_NEG' }).expect(201, { cooldownUntil: null, requests: [] });
+      await match(donors[0].header, { lat: 43 }).expect(201, { cooldownUntil: null, requests: [] });
+      const nearby = await match(donors[0].header).expect(201);
+      expect(nearby.body.requests).toContainEqual(expect.objectContaining({ id, hospital: 'Fixture clinic' }));
+      const matching = nearby.body.requests.find((entry: { id: string }) => entry.id === id);
+      expect(matching).not.toHaveProperty('latitude');
+      expect(matching).not.toHaveProperty('patient');
+      const respond = (header: string) => api.post('/blood/requests/' + id + '/respond').set('Authorization', header)
+        .send({ ...point, bloodGroup: 'A_POS' });
+      const responses = await Promise.all(donors.map(({ header }) => respond(header)));
+      expect(responses.map(({ status }) => status).sort()).toEqual([201, 404]);
+      const winner = responses.findIndex(({ status }) => status === 201);
+      const code = String(responses[winner].body.id);
+      const complete = (header: string, screened = true) => api.post('/blood/responses/' + code + '/complete')
+        .set('Authorization', header).send({ medicalScreeningCompleted: screened });
+      await complete(unrelated.header).expect(404);
+      await complete(clinician.header, false).expect(400);
+      await complete(clinician.header).expect(201);
+      const activity = await api.get('/blood/activity').set('Authorization', donors[winner].header).expect(200);
+      expect(activity.body).toHaveLength(1);
+      expect(activity.body[0]).toMatchObject({ id: code, completedAt: clock.toISOString() });
+      expect(activity.body[0]).not.toHaveProperty('donorId');
+      await api.get('/blood/activity').set('Authorization', unrelated.header).expect(200, []);
+      const time = +clock;
+      clock = new Date(time + 60 * DAY_MS - 1);
+      const later = await publish(clinician.header).expect(201);
+      const laterId = String(later.body.id);
+      const blocked = await match(donors[winner].header).expect(201);
+      expect(blocked.body).toEqual({ cooldownUntil: new Date(time + 60 * DAY_MS).toISOString(), requests: [] });
+      clock = new Date(time + 60 * DAY_MS);
+      const ready = await match(donors[winner].header).expect(201);
+      expect(ready.body).toMatchObject({ cooldownUntil: null });
+      expect(ready.body.requests).toContainEqual(expect.objectContaining({ id: laterId }));
+      await api.patch('/blood/staff/hospitals/' + hospitalId).set('Authorization', admin.header)
+        .send({ active: false }).expect(200);
+      await publish(clinician.header).expect(403);
+      const closed = await match(donors[winner].header).expect(201);
+      expect(closed.body.requests).not.toContainEqual(expect.objectContaining({ id: laterId }));
+    } finally {
+      clock = previous;
+    }
+  }, 60_000);
+
   it('accepts GPS evidence from an assigned MyID volunteer and credits hours after independent approval', async () => {
     const applicant = await auth(['BENEFICIARY']);
     const volunteer = await auth(['DONOR', 'ADMIN']);

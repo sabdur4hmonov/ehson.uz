@@ -4,6 +4,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AdministrationModule } from './administration';
 import { AuthGuard, AuthModule } from './auth';
 import { BakeryModule } from './bakery';
+import { BloodModule } from './blood';
 import { CampaignsModule } from './campaigns';
 import { CoreModule } from './core';
 import { DonationGroupsModule } from './donation-groups';
@@ -44,6 +45,7 @@ import { ZakatModule } from './zakat';
     TelegramModule,
     PayoutsModule,
     BakeryModule,
+    BloodModule,
     RamadanModule,
     ReportsModule,
     SosModule,

@@ -103,6 +103,8 @@ class PayeeController {
         throw new ConflictException('PAYEE_LOCKED');
       if (dto.type !== 'VENDOR' && await tx.bakeryOffer.count({ where: { payeeId: id } }))
         throw new ConflictException('PAYEE_LOCKED');
+      if (dto.type !== 'CLINIC' && await tx.bloodHospital.count({ where: { payeeId: id } }))
+        throw new ConflictException('PAYEE_LOCKED');
       if (dto.type !== 'UNIVERSITY' && await tx.campaign.count({
         where: { payeeId: id, category: 'STUDENT_CONTRACT' },
       })) requireEligiblePayee('STUDENT_CONTRACT', dto.type);
