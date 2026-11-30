@@ -155,6 +155,10 @@ Admin panelida qon xizmati hujjatlari tekshirilgan shifoxona va uning MyID tasdi
 
 Ilova yaqin so‘rovlarga javob berish uchun kamida 60 kunlik tanaffusni qo‘llaydi. Shifoxona qon topshirishdan oldin tibbiy ko‘rik va amaldagi donorlik oralig‘ini tekshiradi. Donor beradigan kod orqali topshirilgan qon qayd qilinadi. [Qon donorligi nizomi](https://lex.uz/docs/-2320451)
 
+## Meros hisoblagichi
+
+Mobil «Ko‘proq» bo‘limidagi meros hisoblagichi «Tekshiruvda» belgisi bilan ochiladi. Sof qiymat so‘mda kiritiladi. Hisob turmush o‘rtog‘i, ota-ona, bevosita farzandlar va aka-uka yoki opa-singillarni qamraydi. Boshqa vorislar yoki nizoli holat belgilansa, ilova mutaxassis tekshiruvini so‘raydi. Hisob-kitob serverda saqlanmaydi. [O‘zbekiston musulmonlari idorasi](https://muslim.uz/uz/e/post/585-onaning-merosdagi-holatlari)
+
 ## Tekshiruv
 
 ```powershell

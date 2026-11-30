@@ -17,6 +17,7 @@ import 'features/charity/charity.dart';
 import 'features/charity/giving_options_page.dart';
 import 'features/dhikr/dhikr.dart';
 import 'features/hashar/hashar_page.dart';
+import 'features/inheritance/inheritance_page.dart';
 import 'features/khatm/khatm_page.dart';
 import 'features/mosques/mosques.dart';
 import 'features/natura/natura_page.dart';
@@ -57,6 +58,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/qibla', builder: (_, _) => const QiblaPage()),
       GoRoute(path: '/reminders', builder: (_, _) => const RemindersPage()),
       GoRoute(path: '/zakat', builder: (_, _) => const ZakatPage()),
+      GoRoute(path: '/inheritance', builder: (_, _) => const InheritancePage()),
       GoRoute(path: '/mosques', builder: (_, _) => const MosquesPage()),
       GoRoute(path: '/login', builder: (_, _) => const LoginPage()),
       GoRoute(path: '/application', builder: (_, _) => const ApplicationPage()),

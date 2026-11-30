@@ -64,6 +64,11 @@ class SettingsPage extends ConsumerWidget {
           onTap: () => context.push('/blood'),
         ),
         ListTile(
+          leading: const Icon(Icons.balance_outlined),
+          title: Text(copy['inheritance']),
+          onTap: () => context.push('/inheritance'),
+        ),
+        ListTile(
           leading: const Icon(Icons.event_available_outlined),
           title: Text(copy['hashar']),
           onTap: () => context.push('/hashar'),

@@ -826,6 +826,26 @@ const fakeId = randomUUID();
     expect((await index()).body).not.toContainEqual(expect.objectContaining({ id: offerId }));
   }, 60_000);
 
+  it('publishes only provisional inheritance calculations with exact integer amounts', async () => {
+    const api = request(app.getHttpServer());
+    const inheritance = (body: object) => api.post('/inheritance/calculate').send(body);
+    const value = { netEstateTiyin: '110011', heirs: { wives: 1, daughters: 1 }, otherHeirs: false };
+    const sample = await inheritance(value).expect(201).expect('Cache-Control', 'no-store');
+    expect(sample.body).toMatchObject({
+      ok: true, reviewStatus: 'PENDING_EXPERTISE', adjustment: 'RADD', undistributedTiyin: '0',
+      heirs: [
+        { heir: 'wives', amountTiyin: '13751', share: { numerator: '1', denominator: '8' } },
+        { heir: 'daughters', amountTiyin: '96260', share: { numerator: '7', denominator: '8' } },
+      ],
+    });
+    await inheritance({ ...value, netEstateTiyin: '-1' }).expect(400);
+    await inheritance({ ...value, heirs: ['wives'] }).expect(400);
+    const unknown = await inheritance({ ...value, heirs: { nieces: 2 } }).expect(201);
+    expect(unknown.body).toMatchObject({ ok: false, error: 'INHERITANCE_INVALID' });
+    const expert = await inheritance({ ...value, otherHeirs: true }).expect(201);
+    expect(expert.body).toMatchObject({ ok: false, error: 'INHERITANCE_REVIEW_REQUIRED' });
+  });
+
   it('accepts GPS evidence from an assigned MyID volunteer and credits hours after independent approval', async () => {
     const applicant = await auth(['BENEFICIARY']);
     const volunteer = await auth(['DONOR', 'ADMIN']);

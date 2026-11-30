@@ -17,7 +17,7 @@
 | M11 | Ramazon, fitr miqdori sozlamasi, qazo va namoz ketma-ketligi, Android bosh ekrani vidjeti, oylik sinov sadaqasi hamda oila va jamoa ehsonlari. |
 | M12 | Ixtiyoriy namoz intizomi, qo‘lda tasdiqlash, mahalliy tanaffus, Android sinov buildidagi to‘liq ekran va ilova cheklovi, qurilmadagi rakat sanog‘i. iOS Screen Time huquqi kutilmoqda. |
 | M13 | Bayroq ortidagi SOS sinovi, PostGIS radiusi, MyID va ishonchli kontaktlar, WebSocket va kiruvchi xabarlar, yopiq joylashuv hamda rasmlar, shikoyat bo‘yicha admin moderatsiyasi. |
-| M14 | Kompaniya kabineti, yillik PDF, «Osilgan non»ning QR va oylik hisobi, ovozli ariza sinovi, donor kartasi, shifoxona so‘rovlari va natura yetkazishlari. |
+| M14 | Kompaniya kabineti, yillik PDF, «Osilgan non», ovozli ariza sinovi, qon donorligi, natura yetkazishlari va meros hisoblagichi. |
 
 ## Tekshiruv holati
 
@@ -37,6 +37,7 @@
 - QR skaneri qo‘shilgan Android x86_64 debug APK yig‘ildi va emulyatorga o‘rnatildi. Ovozli ariza API sinovida foydalanuvchi roli, MyID, audio hajmi hamda sinov adapterining ishlab chiqarishda o‘chiqligi tekshirildi.
 - Qon donorligi migratsiyasi mahalliy va test PostGIS bazalarida o‘tdi. Integratsiya sinovi vakil ruxsati, masofa, qon guruhi, parallel javoblar, tibbiy ko‘rik tasdig‘i va 60 kun chegarasini tekshirdi.
 - Natura migratsiyasi mahalliy va test bazalarida o‘tdi. Sinovda fond doirasidagi moderatsiya, parallel miqdor band qilish, kodlar va joylarga kirish, bekor qilish, ko‘ngillini almashtirish hamda topshirish tekshirildi.
+- Meros uchun 15 ta domen sinovi va API sinovi o‘tdi. Avl, radd, yaqin qarindoshlar ulushi va tiyingacha yig‘indi tekshirildi. API’da 17 ta, Flutter’da 24 ta sinov o‘tdi.
 - M1–M8 asosiy o‘zgarishlari `d74d28a` commitida saqlandi va `origin/main` ga yuborildi.
 - `e20d307` GitHub’dan alohida katalogga klonlandi. Muzlatilgan lockfile bilan o‘rnatish, yangi PostGIS bazasida migratsiyalar va seed, `pnpm dev`, veb, admin, Swagger, masjid so‘rovi va botning mahalliy rejimi tekshirildi. Mavjud mahalliy Docker xizmatlari qayta ishlatildi.
 - Disk joyi bo‘shatilgach Android emulyatori yuklandi. Loyiha diskidagi Gradle keshi bilan `flutter build apk --debug` yakunlandi va APK emulyatorga o‘rnatildi. Kotlin incremental kompilyatsiyasi kesh boshqa diskda bo‘lgan muhit uchun o‘chirilgan. [Kotlin hujjatlari](https://kotlinlang.org/docs/gradle-compilation-and-caches.html)
@@ -96,3 +97,4 @@ Markazi yoki aniq joyi tasdiqlanishi kerak bo‘lgan tumanlar orasida quyidagila
 - Ovozli ariza bir daqiqagacha PCM yozuvini xotirada ushlab turadi. Arizaga foydalanuvchi tahrirlab tasdiqlagan matn o‘tadi. O‘zbekcha ovozni matnga aylantiruvchi haqiqiy adapter integratsiyasi kutilmoqda.
 - Qon donor kartasi qurilmaga bog‘langan shifrlangan xotirada. Qidiruv koordinatasi bazaga yozilmaydi. 60 kun ilovaning so‘rov filtri. Tibbiy moslik va amaldagi donorlik oralig‘ini shifoxona tekshiradi. [Qon donorligi nizomi](https://lex.uz/docs/-2320451)
 - Natura e’lonida shaxsiy manzil berilmaydi. Fond belgilagan ikki punkt va kodlar faqat yetkazish ishtirokchilariga ko‘rinadi. Dori yo‘nalishi uchun dorixona hamkorligi alohida kelishiladi.
+- Meros hisoblagichi turmush o‘rtog‘i, ota-ona, bevosita farzandlar va aka-uka hamda opa-singillar doirasida ishlaydi. Qamrovdan tashqaridagi holatlar mutaxassisga yuboriladi. Hisob va ulushlar `PENDING_EXPERTISE` holatida. [O‘zbekiston musulmonlari idorasi](https://muslim.uz/uz/e/post/585-onaning-merosdagi-holatlari) · [Singapur Islom kengashi fatvolari](https://isomer-user-content.by.gov.sg/48/81706449-d7b6-4be1-8d66-b43d631ff81c/Fatwas%20of%20Singapore%20-%20Inheritance%20and%20Estate%20Planning%20%28Volume%202%29.pdf)

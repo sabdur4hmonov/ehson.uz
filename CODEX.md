@@ -129,7 +129,7 @@ flutter run --dart-define=API_URL=http://10.0.2.2:3001 --dart-define=MOCK_MYID=t
 - [x] Ovozli ariza (Uzbek speech-to-text interface + stub; user always confirms text).
 - [x] Qon donorligi (donor card, requests only from verified hospitals, nearby matching, 60-day cooldown).
 - [x] Natura ehson (item offers/requests, volunteer delivery).
-- [ ] Meros hisoblagich (Hanafi, in `packages/shared`, extensive tests, UI "tekshiruvda").
+- [x] Meros hisoblagich (Hanafi, in `packages/shared`, extensive tests, UI "tekshiruvda").
 
 ### M15 — Production readiness (no real deploy)
 - [ ] Dockerfiles (api, web, admin, bot), `infra/docker-compose.prod.yml`, deploy guide for an Uzbekistan-hosted server, TLS, backups + restore test.

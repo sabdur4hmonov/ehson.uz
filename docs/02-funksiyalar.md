@@ -251,5 +251,6 @@ Karta imkoniyatlari:
 | **Mahalla e'lonlari** (janoza, xatm, ma'raka) | Kundalik foydalanishni oshiradi | 🔵 |
 | **Chet eldagi vatandoshlar rejimi** | Ular ko'p ehson qiladi; namoz vaqtlari ham chet el shaharlari uchun | 🟡 |
 | **Ovozli ariza / katta shrift** | Keksalar uchun. Sinov adapteri qo‘shildi, arizaga faqat foydalanuvchi tasdiqlagan matn o‘tadi. | 🟢 |
+| **Meros hisoblagichi** | Hanafiy ulushlarning dastlabki hisobi. «Tekshiruvda» belgisi bilan. | 🟡 |
 | **3 til** — O'zbek (lotin + kirill), rus | Butun aholini qamrab olish | 🟢 |
 | **Oflayn ishlash** | Namoz vaqtlari internetsiz ham ishlashi kerak | 🟢 |
