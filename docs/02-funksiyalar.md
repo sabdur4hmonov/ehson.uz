@@ -87,6 +87,8 @@ Qo'shimcha qoidalar:
 
 **Kompaniya kabineti.** Taklif bilan kirgan jamoa a’zolari istalgan ochiq fond e’loniga guruh nomidan ehson qiladi. Egasi ajratilgan ehsonlar va zakot jamini tanlangan yil bo‘yicha PDFda olishi mumkin. Hisobotda ehsonchi shaxsi chiqarilmaydi.
 
+**Osilgan non.** Ehsonlar fond orqali butun mahsulot soniga ajratiladi. E’lon yopilgach, foydalanuvchi bir soat amal qiladigan bir martalik QR oladi. QR kodni biriktirilgan novvoy vakili qabul qiladi. Oylik hisob-kitobda berilgan mahsulotlar sanaladi va hamkorning tashkilot hisobiga to‘lov ikki administrator tasdig‘idan o‘tadi.
+
 ### A6. Natura ehson 🔵
 
 Pul emas, narsa: kiyim, oziq-ovqat, dori, maishiy texnika, kitob. Ko'ngillilar yetkazib beradi.

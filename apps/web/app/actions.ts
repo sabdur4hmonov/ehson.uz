@@ -23,32 +23,53 @@ export type FormResult = {
 export async function startDonation(
   id: string,
   locale: Locale,
+  unitPriceTiyin: string | undefined,
   _state: FormResult,
   form: FormData,
 ): Promise<FormResult> {
-  return checkout(id, locale, form);
+  return checkout(id, locale, form, unitPriceTiyin);
 }
 
 export async function startTelegramDonation(
   id: string,
   locale: Locale,
+  unitPriceTiyin: string | undefined,
   initData: string,
   _state: FormResult,
   form: FormData,
 ): Promise<FormResult> {
   if (!initData || initData.length > 8192) return { error: 'invalid' };
-  return checkout(id, locale, form, initData);
+  return checkout(id, locale, form, unitPriceTiyin, initData);
 }
 
-async function checkout(id: string, locale: Locale, form: FormData, initData?: string): Promise<FormResult> {
+async function checkout(
+  id: string,
+  locale: Locale,
+  form: FormData,
+  unitPriceTiyin?: string,
+  initData?: string,
+): Promise<FormResult> {
   let amountTiyin: bigint;
   try {
-    amountTiyin = somToTiyin(String(form.get('amount') ?? ''));
+    if (unitPriceTiyin) {
+      const quantity = String(form.get('quantity') ?? '');
+      if (!/^[1-9]\d{0,5}$/.test(quantity)) return { error: 'invalid' };
+      amountTiyin = BigInt(unitPriceTiyin) * BigInt(quantity);
+    } else {
+      amountTiyin = somToTiyin(String(form.get('amount') ?? ''));
+    }
   } catch {
     return { error: 'invalid' };
   }
-  const type = donationTypes.find((value) => value === form.get('type'));
-  if (!type || amountTiyin < 100000n || !locales.includes(locale))
+  const type = unitPriceTiyin
+    ? 'SADAQA'
+    : donationTypes.find((value) => value === form.get('type'));
+  if (
+    !type ||
+    amountTiyin < 100000n ||
+    amountTiyin.toString().length > 16 ||
+    !locales.includes(locale)
+  )
     return { error: 'invalid' };
   let url: URL;
   try {

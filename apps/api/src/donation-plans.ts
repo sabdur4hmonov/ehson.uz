@@ -132,6 +132,7 @@ export class DonationPlans {
         const campaign = await tx.campaign.findFirst({
           where: {
             state: 'COLLECTING',
+              bakeryOffer: null,
             deadline: { gt: now },
             collectedTiyin: { lt: tx.campaign.fields.targetTiyin },
           },

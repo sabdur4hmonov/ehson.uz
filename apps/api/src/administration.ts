@@ -101,6 +101,8 @@ class PayeeController {
     return this.db.atomic(async (tx) => {
       if (await tx.payout.count({ where: { payeeId: id } }))
         throw new ConflictException('PAYEE_LOCKED');
+      if (dto.type !== 'VENDOR' && await tx.bakeryOffer.count({ where: { payeeId: id } }))
+        throw new ConflictException('PAYEE_LOCKED');
       if (dto.type !== 'UNIVERSITY' && await tx.campaign.count({
         where: { payeeId: id, category: 'STUDENT_CONTRACT' },
       })) requireEligiblePayee('STUDENT_CONTRACT', dto.type);

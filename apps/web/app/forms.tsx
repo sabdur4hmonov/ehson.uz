@@ -2,7 +2,12 @@
 
 import { useActionState } from 'react';
 import { formatMoney, type Locale } from '@ehson/shared';
-import { calculate, startDonation, startTelegramDonation, type FormResult } from './actions';
+import {
+  calculate,
+  startDonation,
+  startTelegramDonation,
+  type FormResult,
+} from './actions';
 
 type ErrorLabels = { invalid: string; failed: string };
 type DonationLabels = ErrorLabels & {
@@ -17,35 +22,67 @@ export function Donate({
   id,
   locale,
   labels,
+  bakery,
   telegramInitData,
 }: {
   id: string;
   locale: Locale;
   labels: DonationLabels;
+  bakery?: {
+    unitPriceTiyin: string;
+    quantityLabel: string;
+    unitPriceLabel: string;
+  };
   telegramInitData?: string;
 }) {
   const [response, action, pending] = useActionState(
     telegramInitData === undefined
-      ? startDonation.bind(null, id, locale)
-      : startTelegramDonation.bind(null, id, locale, telegramInitData),
+      ? startDonation.bind(null, id, locale, bakery?.unitPriceTiyin)
+      : startTelegramDonation.bind(
+          null,
+          id,
+          locale,
+          bakery?.unitPriceTiyin,
+          telegramInitData,
+        ),
     {} as FormResult,
   );
   return (
     <form action={action} className="forms grid items-end">
-      <label>
-        {labels.amount}
-        <input name="amount" inputMode="decimal" required maxLength={19} />
-      </label>
-      <label>
-        {labels.type}
-        <select name="type">
-          {labels.options.map((option) => (
-            <option key={option.key} value={option.key}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </label>
+      {bakery ? (
+        <label>
+          {bakery.quantityLabel}
+          <input
+            name="quantity"
+            type="number"
+            min={1}
+            max={999999}
+            step={1}
+            required
+          />
+          <span>
+            {bakery.unitPriceLabel} ·{' '}
+            {formatMoney(BigInt(bakery.unitPriceTiyin), locale)}
+          </span>
+        </label>
+      ) : (
+        <>
+          <label>
+            {labels.amount}
+            <input name="amount" inputMode="decimal" required maxLength={19} />
+          </label>
+          <label>
+            {labels.type}
+            <select name="type">
+              {labels.options.map((option) => (
+                <option key={option.key} value={option.key}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </>
+      )}
       <label className="flex! min-h-11 items-center">
         <input type="checkbox" name="anonymous" defaultChecked />{' '}
         {labels.anonymous}

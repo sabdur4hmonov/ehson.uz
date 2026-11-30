@@ -14,6 +14,7 @@ export interface Campaign {
   deadline: string;
   announcedAt: string | null;
   zakatEligible: boolean;
+  bakeryOffer?: { unitPriceTiyin: string } | null;
   steps: { step: number }[];
   fund: { name: string; bankAccount: string; contacts: string };
   closingSummary: {

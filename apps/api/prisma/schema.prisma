@@ -133,6 +133,7 @@ model User {
   sosAccepted SosAlert[] @relation("SosResponder")
   sosNotices SosNotice[]
   sosBan SosBan?
+  bakeryVouchers BakeryVoucher[]
   sosReportsFiled SosAbuseReport[] @relation("SosReporter")
   sosReportsReceived SosAbuseReport[] @relation("SosReportTarget")
 }
@@ -281,6 +282,7 @@ model Payee {
   contactUser User? @relation(fields: [contactUserId], references: [id])
   campaigns Campaign[]
   payouts Payout[]
+  bakeryOffers BakeryOffer[]
 }
 
 model Campaign {
@@ -326,6 +328,7 @@ model Campaign {
   telegramPublications TelegramPublication[]
   fieldVisits FieldVisit[]
   donationGroups DonationGroup[]
+  bakeryOffer BakeryOffer?
   @@index([state, deadline])
   @@index([announcedAt])
 }
@@ -750,7 +753,47 @@ model Payout {
   secondAdminId String?
   createdAt DateTime @default(now())
   sentAt DateTime?
+  bakerySettlement BakerySettlement?
   @@index([campaignId])
+}
+
+model BakeryOffer {
+  id String @id @default(uuid())
+  campaignId String @unique
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+  payeeId String
+  payee Payee @relation(fields: [payeeId], references: [id], onDelete: Restrict)
+  itemName String
+  unitPriceTiyin BigInt
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  vouchers BakeryVoucher[]
+  settlements BakerySettlement[]
+  @@index([payeeId, active])
+}
+
+model BakeryVoucher {
+  id String @id @default(uuid())
+  offerId String
+  offer BakeryOffer @relation(fields: [offerId], references: [id], onDelete: Restrict)
+  claimantId String
+  claimant User @relation(fields: [claimantId], references: [id], onDelete: Restrict)
+  codeHash String @unique
+  expiresAt DateTime
+  redeemedAt DateTime?
+  @@unique([offerId, claimantId])
+  @@index([offerId, redeemedAt])
+  @@index([offerId, expiresAt])
+}
+
+model BakerySettlement {
+  offerId String
+  offer BakeryOffer @relation(fields: [offerId], references: [id], onDelete: Restrict)
+  month String
+  redeemedCount Int
+  payoutId String @unique
+  payout Payout @relation(fields: [payoutId], references: [id], onDelete: Restrict)
+  @@id([offerId, month])
 }
 
 model Report {

@@ -86,6 +86,11 @@ class _CharityPageState extends ConsumerState<CharityPage> {
             title: Text(copy['givingOptions']),
             onTap: () => context.push('/giving'),
           ),
+          ListTile(
+            leading: const Icon(Icons.bakery_dining_outlined),
+            title: Text(copy['bakery']),
+            onTap: () => context.push('/bakery'),
+          ),
           DropdownButtonFormField<String>(
             initialValue: category,
             decoration: InputDecoration(labelText: copy['category']),
@@ -382,13 +387,21 @@ class _DonatePageState extends ConsumerState<DonatePage> {
     super.dispose();
   }
 
-  Future<void> donate(Copy copy) async {
+  Future<void> donate(Copy copy, BigInt? bakeryPrice) async {
     setState(() {
       error = null;
       busy = true;
     });
     try {
-      final tiyin = somToTiyin(amount.text);
+      final BigInt tiyin;
+      if (bakeryPrice == null) {
+        tiyin = somToTiyin(amount.text);
+      } else {
+        final quantity = int.tryParse(amount.text.trim());
+        if (quantity == null || quantity < 1) throw const FormatException();
+        tiyin = bakeryPrice * BigInt.from(quantity);
+        if (tiyin.toString().length > 16) throw const FormatException();
+      }
       if (tiyin < BigInt.from(100000)) throw const FormatException();
       final api = ref.read(apiProvider);
       final groupId = widget.groupId;
@@ -396,7 +409,7 @@ class _DonatePageState extends ConsumerState<DonatePage> {
         groupId == null ? '/donations' : '/donation-groups/$groupId/donations',
         {
           'campaignId': widget.id,
-          'type': type,
+          'type': bakeryPrice == null ? type : 'SADAQA',
           'anonymous': anonymous,
           'amountTiyin': '$tiyin',
         },
@@ -411,7 +424,11 @@ class _DonatePageState extends ConsumerState<DonatePage> {
         context.pop();
       }
     } on FormatException {
-      if (mounted) setState(() => error = 'minimum');
+      if (mounted) {
+        setState(
+          () => error = bakeryPrice == null ? 'minimum' : 'bakeryQuantityError',
+        );
+      }
     } catch (_) {
       if (mounted) setState(() => error = 'error');
     } finally {
@@ -424,6 +441,10 @@ class _DonatePageState extends ConsumerState<DonatePage> {
     final copy = Copy.of(context);
     final campaign = ref.watch(campaignProvider(widget.id)).valueOrNull;
     final eligible = campaign?['zakatEligible'] == true;
+    final bakery = campaign?['bakeryOffer'] as Json?;
+    final bakeryPrice = bakery == null
+        ? null
+        : BigInt.parse(bakery['unitPriceTiyin'] as String);
     final message = error;
     return Scaffold(
       appBar: AppBar(title: Text(copy['donate'])),
@@ -432,21 +453,30 @@ class _DonatePageState extends ConsumerState<DonatePage> {
         children: [
           TextField(
             controller: amount,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(labelText: copy['amount']),
+            keyboardType: TextInputType.numberWithOptions(
+              decimal: bakeryPrice == null,
+            ),
+            maxLength: bakeryPrice == null ? null : 6,
+            decoration: InputDecoration(
+              labelText:
+                  copy[bakeryPrice == null ? 'amount' : 'bakeryQuantity'],
+            ),
           ),
           const SizedBox(height: 12),
-          DropdownButtonFormField<String>(
-            initialValue: type,
-            decoration: InputDecoration(labelText: copy['donationType']),
-            items: [
-              for (final option in donationTypes.where(
-                (item) => item != 'ZAKAT' || eligible,
-              ))
-                DropdownMenuItem(value: option, child: Text(copy[option])),
-            ],
-            onChanged: (value) => setState(() => type = value ?? type),
-          ),
+          if (bakeryPrice != null)
+            Text('${copy['bakeryUnitPrice']} ${copy.money('$bakeryPrice')}')
+          else
+            DropdownButtonFormField<String>(
+              initialValue: type,
+              decoration: InputDecoration(labelText: copy['donationType']),
+              items: [
+                for (final option in donationTypes.where(
+                  (item) => item != 'ZAKAT' || eligible,
+                ))
+                  DropdownMenuItem(value: option, child: Text(copy[option])),
+              ],
+              onChanged: (value) => setState(() => type = value ?? type),
+            ),
           SwitchListTile(
             title: Text(copy['anonymous']),
             value: anonymous,
@@ -455,7 +485,7 @@ class _DonatePageState extends ConsumerState<DonatePage> {
           FilledButton(
             onPressed: busy || campaign?['state'] != 'COLLECTING'
                 ? null
-                : () => donate(copy),
+                : () => donate(copy, bakeryPrice),
             child: Text(copy['donate']),
           ),
           if (message != null) Text(copy[message]),

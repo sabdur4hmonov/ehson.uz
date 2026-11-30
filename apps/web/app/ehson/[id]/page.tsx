@@ -111,6 +111,15 @@ export default async function Detail({ params }: Props) {
           <Donate
             id={item.id}
             locale={locale}
+            bakery={
+              item.bakeryOffer
+                ? {
+                    ...item.bakeryOffer,
+                    quantityLabel: copy('bakeryQuantity'),
+                    unitPriceLabel: copy('bakeryUnitPrice'),
+                  }
+                : undefined
+            }
             labels={{
               amount: copy('amount'),
               type: copy('type'),
@@ -142,7 +151,10 @@ export default async function Detail({ params }: Props) {
               {copy('donors')} · {item.closingSummary.donorCount}
             </p>
             {BigInt(item.closingSummary.overshootTiyin) > 0n && (
-              <p>{copy('overshoot')} · {money(item.closingSummary.overshootTiyin, locale)}</p>
+              <p>
+                {copy('overshoot')} ·{' '}
+                {money(item.closingSummary.overshootTiyin, locale)}
+              </p>
             )}
           </div>
         )}

@@ -115,6 +115,8 @@ const messages = {
   type: ['Ehson turi', 'Эҳсон тури', 'Вид пожертвования'],
   anonymous: ['Anonim ehson', 'Аноним эҳсон', 'Анонимное пожертвование'],
   amount: ['Miqdor (so‘m)', 'Миқдор (сўм)', 'Сумма (сум)'],
+  bakeryQuantity: ['Mahsulot soni', 'Маҳсулот сони', 'Количество изделий'],
+  bakeryUnitPrice: ['Bir dona narxi', 'Бир дона нархи', 'Цена за единицу'],
   invalid: [
     'Kiritilgan qiymatlarni tekshiring.',
     'Киритилган қийматларни текширинг.',

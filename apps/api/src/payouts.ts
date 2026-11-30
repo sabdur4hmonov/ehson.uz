@@ -11,13 +11,20 @@ import {
   Post,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import type { Prisma } from '@prisma/client';
 import { CurrentActor, Roles } from './auth';
-import { Actor, audit, Database, jsonSafe, requireIndependentReviewer } from './core';
+import {
+  Actor,
+  audit,
+  Database,
+  jsonSafe,
+  requireIndependentReviewer,
+} from './core';
 import { PayoutDto } from './dto';
 import { requireEligiblePayee } from './student-contract';
 
 @Injectable()
-class PayoutService {
+export class PayoutService {
   constructor(private readonly db: Database) {}
 
   async list() {
@@ -34,42 +41,70 @@ class PayoutService {
   }
 
   async create(actor: Actor, dto: PayoutDto) {
-    const amountTiyin = BigInt(dto.amountTiyin);
-    const zakatTiyin = BigInt(dto.zakatTiyin ?? '0');
+    return this.db.atomic(async (tx) =>
+      jsonSafe(
+        await this.reserve(
+          tx,
+          actor,
+          dto.campaignId,
+          BigInt(dto.amountTiyin),
+          BigInt(dto.zakatTiyin ?? '0'),
+        ),
+      ),
+    );
+  }
+
+  async reserve(
+    tx: Prisma.TransactionClient,
+    actor: Actor,
+    campaignId: string,
+    amountTiyin: bigint,
+    zakatTiyin: bigint,
+    bakeryOfferId?: string,
+  ) {
     if (amountTiyin <= 0n || zakatTiyin > amountTiyin)
       throw new BadRequestException('INVALID_PAYOUT');
-    return this.db.atomic(async (tx) => {
-      const campaign = await tx.campaign.findUniqueOrThrow({
-        where: { id: dto.campaignId },
-        include: { payee: { select: { type: true } } },
-      });
-      if (!['CLOSED', 'REPORTED'].includes(campaign.state) || !campaign.payeeId)
-        throw new ConflictException('PAYOUT_UNAVAILABLE');
-      requireEligiblePayee(campaign.category, campaign.payee?.type);
-      const { _sum } = await tx.payout.aggregate({
-        where: { campaignId: campaign.id },
-        _sum: { amountTiyin: true, zakatTiyin: true },
-      });
-      const reserved = _sum.amountTiyin ?? 0n;
-      const reservedZakat = _sum.zakatTiyin ?? 0n;
-      if (
-        reservedZakat + zakatTiyin > campaign.zakatCollectedTiyin ||
-        reserved - reservedZakat + amountTiyin - zakatTiyin >
-          campaign.collectedTiyin - campaign.zakatCollectedTiyin
-      ) {
-        throw new ConflictException('INSUFFICIENT_PAYOUT_BALANCE');
-      }
-      const payout = await tx.payout.create({
-        data: {
-          amountTiyin,
-          zakatTiyin,
-          campaignId: campaign.id,
-          payeeId: campaign.payeeId,
-        },
-      });
-      await audit(tx, 'PAYOUT_CREATED', payout.id, actor.id);
-      return jsonSafe(payout);
+    const campaign = await tx.campaign.findUniqueOrThrow({
+      where: { id: campaignId },
+      include: {
+        payee: { select: { type: true } },
+        bakeryOffer: { select: { id: true, payeeId: true } },
+      },
     });
+    if (!['CLOSED', 'REPORTED'].includes(campaign.state) || !campaign.payeeId)
+      throw new ConflictException('PAYOUT_UNAVAILABLE');
+    if (
+      campaign.bakeryOffer?.id !== bakeryOfferId ||
+      (campaign.bakeryOffer &&
+        (campaign.bakeryOffer.payeeId !== campaign.payeeId ||
+          campaign.payee?.type !== 'VENDOR' ||
+          zakatTiyin !== 0n))
+    )
+      throw new ConflictException('BAKERY_SETTLEMENT_REQUIRED');
+    requireEligiblePayee(campaign.category, campaign.payee?.type);
+    const { _sum } = await tx.payout.aggregate({
+      where: { campaignId: campaign.id },
+      _sum: { amountTiyin: true, zakatTiyin: true },
+    });
+    const reserved = _sum.amountTiyin ?? 0n;
+    const reservedZakat = _sum.zakatTiyin ?? 0n;
+    if (
+      reservedZakat + zakatTiyin > campaign.zakatCollectedTiyin ||
+      reserved - reservedZakat + amountTiyin - zakatTiyin >
+        campaign.collectedTiyin - campaign.zakatCollectedTiyin
+    ) {
+      throw new ConflictException('INSUFFICIENT_PAYOUT_BALANCE');
+    }
+    const payout = await tx.payout.create({
+      data: {
+        amountTiyin,
+        zakatTiyin,
+        campaignId: campaign.id,
+        payeeId: campaign.payeeId,
+      },
+    });
+    await audit(tx, 'PAYOUT_CREATED', payout.id, actor.id);
+    return payout;
   }
 
   async approve(actor: Actor, id: string) {
@@ -96,7 +131,10 @@ class PayoutService {
     return this.db.atomic(async (tx) => {
       const payout = await tx.payout.findUniqueOrThrow({
         where: { id },
-        include: { campaign: { select: { category: true } }, payee: { select: { type: true } } },
+        include: {
+          campaign: { select: { category: true } },
+          payee: { select: { type: true } },
+        },
       });
       requireEligiblePayee(payout.campaign.category, payout.payee.type);
       if (
@@ -144,5 +182,9 @@ class PayoutController {
   }
 }
 
-@Module({ providers: [PayoutService], controllers: [PayoutController] })
+@Module({
+  providers: [PayoutService],
+  controllers: [PayoutController],
+  exports: [PayoutService],
+})
 export class PayoutsModule {}

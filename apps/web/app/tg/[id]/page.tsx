@@ -65,6 +65,15 @@ export default async function TelegramCampaign({
                 button: copy('telegramLinkButton'),
                 reopen: copy('telegramReopen'),
               }}
+              bakery={
+                campaign.bakeryOffer
+                  ? {
+                      ...campaign.bakeryOffer,
+                      quantityLabel: copy('bakeryQuantity'),
+                      unitPriceLabel: copy('bakeryUnitPrice'),
+                    }
+                  : undefined
+              }
               labels={{
                 amount: copy('amount'),
                 type: copy('type'),

@@ -10,6 +10,8 @@
 	<string>ehson.uz</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Yaqin shahar va masjidlarni ko‘rsatish uchun joylashuv ishlatiladi.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Kamera novvoy hamkorning bir martalik QR kodni o‘qishi uchun ishlatiladi.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>

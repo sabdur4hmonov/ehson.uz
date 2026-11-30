@@ -548,6 +548,92 @@ const fakeId = randomUUID();
     }
   }, 60_000);
 
+  it('redeems prepaid bread once and reserves a single monthly vendor payout', async () => {
+    const admin = await auth(['ADMIN']);
+    const secondAdmin = await auth(['ADMIN']);
+    const partner = await auth(['DONOR']);
+    const beneficiary = await auth(['BENEFICIARY']);
+    const owners = await Promise.all([auth(['DONOR']), auth(['DONOR'])]);
+    const fund = await fixtureFund();
+    const payee = await db.payee.create({ data: {
+      type: 'VENDOR', name: 'Fixture bakery', bankAccount: '20208000100000000001',
+      contactUserId: partner.id,
+    } });
+    const campaign = await db.campaign.create({ data: {
+      fundId: fund.id, payeeId: payee.id, beneficiaryId: beneficiary.id,
+      title: 'Fixture prepaid goods', purpose: 'Fixture purpose', category: 'FOOD',
+      riskLevel: 'OTHER', region: 'Test', state: 'APPROVED', targetTiyin: 3900000n,
+      deadline: new Date('2027-01-01T00:00:00Z'),
+    } });
+    const api = request(app.getHttpServer());
+    const previous = clock;
+    try {
+      clock = new Date('2026-11-30T18:00:00Z');
+      const create = (header: string) => api.post('/bakery/staff/offers').set('Authorization', header)
+        .send({ campaignId: campaign.id, itemName: 'Fixture bread', unitPriceTiyin: '300000' });
+      await create(partner.header).expect(403);
+      const offer = await create(admin.header).expect(201);
+      const id = String(offer.body.id);
+      const claim = (header: string) => api.post('/bakery/offers/' + id + '/claim').set('Authorization', header);
+      await claim(owners[0].header).expect(409);
+      await db.campaign.update({
+        where: { id: campaign.id },
+        data: { state: 'COLLECTING', announcedAt: new Date(+clock - 2 * DAY_MS) },
+      });
+      await api.post('/donations').set('Authorization', owners[0].header)
+        .send({ campaignId: campaign.id, amountTiyin: '350000', type: 'SADAQA' }).expect(400);
+      await api.post('/donations').set('Authorization', owners[0].header)
+        .send({ campaignId: campaign.id, amountTiyin: '300000', type: 'VAQF' }).expect(400);
+      const donation = await api.post('/donations').set('Authorization', owners[0].header)
+        .send({ campaignId: campaign.id, amountTiyin: '300000', type: 'SADAQA' }).expect(201);
+      const token = new URL(donation.body.paymentUrl).searchParams.get('token');
+      await api.post('/donations/webhook/mock').send({ providerTxId: donation.body.id, token })
+        .expect(201, { status: 'PAID' });
+      await claim(owners[0].header).expect(409);
+      await db.campaign.update({ where: { id: campaign.id }, data: { state: 'CLOSED', closedAt: clock } });
+      const catalog = await api.get('/bakery/offers').expect(200);
+      const available = catalog.body.find((entry: { id: string }) => entry.id === id);
+      expect(available).toMatchObject({ remaining: '1', redeemable: true, bakery: 'Fixture bakery' });
+      expect(available).not.toHaveProperty('contactUserId');
+      const attempts = await Promise.all(owners.map(({ header }) => claim(header)));
+      expect(attempts.map(({ status }) => status).sort()).toEqual([201, 409]);
+      const winner = attempts.findIndex(({ status }) => status === 201);
+      const firstCode = String(attempts[winner].body.code);
+      const replacement = await claim(owners[winner].header).expect(201);
+      const code = String(replacement.body.code);
+      expect(code).not.toBe(firstCode);
+      const redeem = (header: string, value: string) =>
+        api.post('/bakery/redeem').set('Authorization', header).send({ code: value });
+      await redeem(admin.header, code).expect(404);
+      await redeem(partner.header, firstCode).expect(404);
+      const redemptions = await Promise.all([redeem(partner.header, code), redeem(partner.header, code)]);
+      expect(redemptions.map(({ status }) => status).sort()).toEqual([201, 409]);
+      await claim(owners[winner].header).expect(409);
+      await api.post('/payouts').set('Authorization', admin.header)
+        .send({ campaignId: campaign.id, amountTiyin: '300000' }).expect(409);
+      const settle = (header: string) => api.post('/bakery/staff/offers/' + id + '/settlements')
+        .set('Authorization', header).send({ month: '2026-11' });
+      await settle(partner.header).expect(403);
+      await settle(admin.header).expect(409);
+      clock = new Date('2026-11-30T19:00:00Z');
+      const settlement = await settle(admin.header).expect(201);
+      await settle(secondAdmin.header).expect(201, settlement.body);
+      expect(settlement.body.redeemedCount).toBe(1);
+      const payoutId = String(settlement.body.payoutId);
+      expect(await db.payout.findUnique({ where: { id: payoutId } }))
+        .toMatchObject({ payeeId: payee.id, amountTiyin: 300000n, zakatTiyin: 0n });
+      const payout = (action: string, header: string) => api.post('/payouts/' + payoutId + '/' + action)
+        .set('Authorization', header);
+      await payout('sent', admin.header).expect(409);
+      await payout('approve', admin.header).expect(201);
+      await payout('approve', admin.header).expect(409);
+      const approved = await payout('approve', secondAdmin.header).expect(201);
+      expect(approved.body.status).toBe('APPROVED');
+    } finally {
+      clock = previous;
+    }
+  }, 60_000);
+
   it('accepts GPS evidence from an assigned MyID volunteer and credits hours after independent approval', async () => {
     const applicant = await auth(['BENEFICIARY']);
     const volunteer = await auth(['DONOR', 'ADMIN']);

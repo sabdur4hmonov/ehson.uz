@@ -150,7 +150,7 @@ export class DonationsService {
       })))) throw new NotFoundException('DONATION_GROUP_NOT_FOUND');
       const campaign = await tx.campaign.findUniqueOrThrow({
         where: { id: dto.campaignId },
-        include: { fund: true },
+        include: { fund: true, bakeryOffer: { select: { unitPriceTiyin: true } } },
       });
       if (
         campaign.deadline <= this.clock.now() ||
@@ -159,6 +159,9 @@ export class DonationsService {
         throw new ConflictException('COLLECTION_CLOSED');
       const result = validateDonation({ ...campaign, ...dto, amountTiyin });
       if (!result.ok) throw new BadRequestException(result.error);
+      if (campaign.bakeryOffer &&
+          (dto.type !== 'SADAQA' || amountTiyin % campaign.bakeryOffer.unitPriceTiyin !== 0n))
+        throw new BadRequestException('BAKERY_DONATION_UNITS_REQUIRED');
       await tx.donation.create({
         data: {
           id,
@@ -281,7 +284,7 @@ export class DonationsService {
       const now = this.clock.now();
       let target: Campaign | null = null;
       if (targetId) {
-        target = await tx.campaign.findUniqueOrThrow({ where: { id: targetId } });
+        target = await tx.campaign.findFirstOrThrow({ where: { id: targetId, bakeryOffer: null } });
         if (target.id === campaign.id || target.fundId !== campaign.fundId ||
             !this.canAllocate(target, donation, now))
           throw new ConflictException('REALLOCATION_UNAVAILABLE');

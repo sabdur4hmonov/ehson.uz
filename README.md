@@ -127,6 +127,12 @@ Mobil «Ehson» bo‘limida oylik sinov sadaqasi sozlanadi yoki to‘xtatiladi. 
 
 Kompaniya guruhida qatnashchilar har ehson uchun ochiq e’lonni tanlaydi. Guruh egasi yilni tanlab shaxsiy PDF hisobotni oladi. Toshkent vaqti bo‘yicha fondga ajratilgan ehsonlar e’lon kesimida jamlanadi. Zakot alohida ko‘rsatiladi.
 
+## Osilgan non
+
+Administrator oziq-ovqat e’lonini tasdiqlangan novvoy hamkorning tashkilot hisobiga bog‘laydi. To‘lov oluvchi katalogida MyID tasdiqlangan vakil belgilanadi. «Osilgan non» bo‘limida e’lon yig‘im ochilishidan oldin tanlanadi va mahsulotning dona narxi kiritiladi. Ehsonchi mahsulot sonini tanlaydi va pul fond hisobiga tushadi. Yordam oluvchi e’lon yopilgach bir martalik QR oladi.
+
+Novvoy vakili mobil «Osilgan non» sahifasida QR kodni o‘qiydi yoki qo‘lda kiritadi. Administrator tugagan oy bo‘yicha berilgan mahsulotlarni hisob-kitobga qo‘shadi. Novvoyga to‘lovni odatdagi ikki administrator tasdiqlaydi.
+
 ## SOS sinovi
 
 SOS odatda o‘chirilgan. Mahalliy sinov uchun API’da `SOS_ENABLED=true`, `SOS_PILOT_LAT`, `SOS_PILOT_LNG` va `SOS_PILOT_RADIUS_METERS` ni sozlang. Mobil ilovani `--dart-define=SOS_PILOT=true` bilan ishga tushiring. API, PostGIS, Redis va vazifalar navbati ishlayotganida MyID tasdiqlangan akkaunt «Yana» bo‘limidan SOS’ni ochishi mumkin.

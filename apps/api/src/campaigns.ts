@@ -72,6 +72,7 @@ const publicSelect = {
   closingZakatTiyin: true,
   closingDonorCount: true,
   fund: { select: { name: true, bankAccount: true, contacts: true } },
+  bakeryOffer: { select: { unitPriceTiyin: true } },
   steps: {
     where: { result: true },
     select: { step: true },
@@ -228,8 +229,11 @@ export class CampaignService {
 
   async assignPayee(actor: Actor, id: string, payeeId: string) {
     return this.db.atomic(async (tx) => {
-      const current = await tx.campaign.findUniqueOrThrow({ where: { id } });
-      if (current.announcedAt || current.state === 'REJECTED')
+      const current = await tx.campaign.findUniqueOrThrow({
+        where: { id },
+        include: { bakeryOffer: { select: { id: true } } },
+      });
+      if (current.announcedAt || current.state === 'REJECTED' || current.bakeryOffer)
         throw new ConflictException('PAYEE_LOCKED');
       const payee = await tx.payee.findUniqueOrThrow({ where: { id: payeeId } });
       requireEligiblePayee(current.category, payee.type);

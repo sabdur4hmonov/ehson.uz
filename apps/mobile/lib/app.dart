@@ -9,6 +9,7 @@ import 'package:timezone/timezone.dart' as tz;
 import 'core/i18n.dart';
 import 'core/reminders.dart';
 import 'core/store.dart';
+import 'features/bakery/bakery_page.dart';
 import 'features/charity/application_page.dart';
 import 'features/charity/charity.dart';
 import 'features/charity/giving_options_page.dart';
@@ -87,6 +88,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(path: '/giving', builder: (_, _) => const GivingOptionsPage()),
+      GoRoute(path: '/bakery', builder: (_, _) => const BakeryPage()),
       GoRoute(
         path: '/giving/:id',
         builder: (_, state) => GivingGroupPage(state.pathParameters['id']!),
