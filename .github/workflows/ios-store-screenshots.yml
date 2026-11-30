@@ -1,0 +1,75 @@
+name: iOS simulator and store screenshots
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ios-store-screenshots.yml', 'apps/mobile/**']
+permissions:
+  contents: read
+concurrency:
+  group: ios-store-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  simulator:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - device: iPhone 17 Pro Max
+            name: iphone-6.9
+            width: 1320
+            height: 2868
+          - device: iPad Pro 13-inch (M5)
+            name: ipad-13
+            width: 2064
+            height: 2752
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.5'
+          channel: stable
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter test
+        if: matrix.name == 'iphone-6.9'
+      - name: Boot the target simulator
+        env:
+          DEVICE_NAME: ${{ matrix.device }}
+        run: |
+          xcrun simctl list devices available -j > "$RUNNER_TEMP/ehson-devices.json"
+          target=$(jq -ce --arg name "$DEVICE_NAME" '[.devices | to_entries | sort_by(.key) | reverse | .[].value[] | select(.name == $name)] | first // error("required simulator unavailable")' "$RUNNER_TEMP/ehson-devices.json")
+          device=$(jq -er '.udid' <<< "$target")
+          if [[ "$(jq -r '.state' <<< "$target")" != 'Booted' ]]; then xcrun simctl boot "$device"; fi
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl status_bar "$device" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState unplugged --batteryLevel 100
+          echo "STORE_DEVICE=$device" >> "$GITHUB_ENV"
+      - name: Build unsigned iOS simulator app
+        run: flutter build ios --simulator --debug --no-codesign --no-pub
+      - name: Test the app and capture native screenshots
+        env:
+          EXPECTED_WIDTH: ${{ matrix.width }}
+          EXPECTED_HEIGHT: ${{ matrix.height }}
+        run: |
+          output="$RUNNER_TEMP/ehson-ios-store"
+          ready_file="$RUNNER_TEMP/ehson-store-port"
+          python3 tool/capture_ios_store.py "$STORE_DEVICE" "$output" "$ready_file" "$EXPECTED_WIDTH" "$EXPECTED_HEIGHT" &
+          capture_pid=$!
+          trap 'kill "$capture_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..15}; do
+            if [[ -s "$ready_file" ]]; then break; fi
+            sleep 1
+          done
+          test -s "$ready_file"
+          flutter test integration_test/store_screenshots_test.dart --no-pub -d "$STORE_DEVICE" \
+            --dart-define=STORE_CAPTURE_PORT="$(cat "$ready_file")"
+          test "$(find "$output" -type f -name '*.png' | wc -l | tr -d ' ')" = 8
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ehson-ios-${{ matrix.name }}
+          path: ${{ runner.temp }}/ehson-ios-store
+          if-no-files-found: error
