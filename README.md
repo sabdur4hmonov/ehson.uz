@@ -180,6 +180,10 @@ pnpm test
 
 Ruxsatli namoz taqvimini qo‘shish va oflayn hisob bilan solishtirish tartibi [mobil taqvim yo‘riqnomasida](apps/mobile/assets/prayer_times/README.md).
 
+## Server konfiguratsiyasi
+
+API, veb, admin va bot konteynerlarini yig‘ish, O‘zbekistondagi serverni sozlash, TLS hamda zaxiradan tiklash bo‘yicha [server yo‘riqnomasi](docs/deploy.md).
+
 ## AI agentlar uchun
 
 - [CODEX.md](CODEX.md) — Codex uchun yagona ish fayli: qoidalar, holat, ishlar ro'yxati

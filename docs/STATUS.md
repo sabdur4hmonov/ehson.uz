@@ -18,6 +18,7 @@
 | M12 | Ixtiyoriy namoz intizomi, qo‘lda tasdiqlash, mahalliy tanaffus, Android sinov buildidagi to‘liq ekran va ilova cheklovi, qurilmadagi rakat sanog‘i. iOS Screen Time huquqi kutilmoqda. |
 | M13 | Bayroq ortidagi SOS sinovi, PostGIS radiusi, MyID va ishonchli kontaktlar, WebSocket va kiruvchi xabarlar, yopiq joylashuv hamda rasmlar, shikoyat bo‘yicha admin moderatsiyasi. |
 | M14 | Kompaniya kabineti, yillik PDF, «Osilgan non», ovozli ariza sinovi, qon donorligi, natura yetkazishlari va meros hisoblagichi. |
+| M15 | API, veb, admin va bot konteynerlari, Caddy TLS, PostGIS/S3 zaxiralash va alohida sinov muhitiga tiklash. [Server yo‘riqnomasi](deploy.md) |
 
 ## Tekshiruv holati
 
@@ -38,6 +39,7 @@
 - Qon donorligi migratsiyasi mahalliy va test PostGIS bazalarida o‘tdi. Integratsiya sinovi vakil ruxsati, masofa, qon guruhi, parallel javoblar, tibbiy ko‘rik tasdig‘i va 60 kun chegarasini tekshirdi.
 - Natura migratsiyasi mahalliy va test bazalarida o‘tdi. Sinovda fond doirasidagi moderatsiya, parallel miqdor band qilish, kodlar va joylarga kirish, bekor qilish, ko‘ngillini almashtirish hamda topshirish tekshirildi.
 - Meros uchun 15 ta domen sinovi va API sinovi o‘tdi. Avl, radd, yaqin qarindoshlar ulushi va tiyingacha yig‘indi tekshirildi. API’da 17 ta, Flutter’da 24 ta sinov o‘tdi.
+- Ajratilgan `ehson-prod-check` loyihasida API, veb, admin va bot konteynerlari yig‘ildi. Migratsiya, S3 ruxsatlari va API tayyorligi o‘tdi. Caddy ichki CA sertifikati bilan veb, admin, API, Swagger va yopiq hamda ochiq fayllarga kirish tekshirildi. PostGIS nazorat yozuvi va ikkala S3 nazorat fayli yangi bazaga va yopiq bucketlarga tiklandi.
 - M1–M8 asosiy o‘zgarishlari `d74d28a` commitida saqlandi va `origin/main` ga yuborildi.
 - `e20d307` GitHub’dan alohida katalogga klonlandi. Muzlatilgan lockfile bilan o‘rnatish, yangi PostGIS bazasida migratsiyalar va seed, `pnpm dev`, veb, admin, Swagger, masjid so‘rovi va botning mahalliy rejimi tekshirildi. Mavjud mahalliy Docker xizmatlari qayta ishlatildi.
 - Disk joyi bo‘shatilgach Android emulyatori yuklandi. Loyiha diskidagi Gradle keshi bilan `flutter build apk --debug` yakunlandi va APK emulyatorga o‘rnatildi. Kotlin incremental kompilyatsiyasi kesh boshqa diskda bo‘lgan muhit uchun o‘chirilgan. [Kotlin hujjatlari](https://kotlinlang.org/docs/gradle-compilation-and-caches.html)

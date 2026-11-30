@@ -11,6 +11,7 @@ import { DonationGroupsModule } from './donation-groups';
 import { DonationPlansModule } from './donation-plans';
 import { DonationsModule } from './donations';
 import { HasharModule } from './hashar';
+import { HealthModule } from './health';
 import { InheritanceModule } from './inheritance';
 import { JobsModule } from './jobs';
 import { KhatmsModule } from './khatms';
@@ -44,6 +45,7 @@ import { ZakatModule } from './zakat';
     DonationGroupsModule,
     DonationPlansModule,
     HasharModule,
+    HealthModule,
     InheritanceModule,
     TelegramModule,
     PayoutsModule,

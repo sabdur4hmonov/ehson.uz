@@ -132,7 +132,7 @@ flutter run --dart-define=API_URL=http://10.0.2.2:3001 --dart-define=MOCK_MYID=t
 - [x] Meros hisoblagich (Hanafi, in `packages/shared`, extensive tests, UI "tekshiruvda").
 
 ### M15 — Production readiness (no real deploy)
-- [ ] Dockerfiles (api, web, admin, bot), `infra/docker-compose.prod.yml`, deploy guide for an Uzbekistan-hosted server, TLS, backups + restore test.
+- [x] Dockerfiles (api, web, admin, bot), `infra/docker-compose.prod.yml`, deploy guide for an Uzbekistan-hosted server, TLS, backups + restore test.
 - [ ] Sentry/Grafana, OWASP checklist, dependency audit, authz tests for every endpoint, load test (feed, donation webhook).
 - [ ] Privacy policy + terms drafts (uz/ru) marked "yurist tekshiruvi kerak"; store listing texts/screenshots prepared (not published); release signing guide.
 

@@ -1,0 +1,42 @@
+{
+	admin off
+	skip_install_trust
+}
+
+(headers) {
+	header {
+		-Server
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+	}
+}
+
+{$PUBLIC_HOST} {
+	import headers
+	encode zstd gzip
+	reverse_proxy web:3000
+}
+
+{$ADMIN_HOST} {
+	import headers
+	header X-Frame-Options DENY
+	encode zstd gzip
+	reverse_proxy admin:3002
+}
+
+{$API_HOST} {
+	import headers
+	@private path /metrics /metrics/* /health/ready /health/ready/*
+	respond @private 404
+	reverse_proxy api:3001
+}
+
+{$STORAGE_HOST} {
+	import headers
+	@buckets path /{$S3_PRIVATE_BUCKET}/* /{$S3_PUBLIC_BUCKET}/*
+	handle @buckets {
+		reverse_proxy storage:9000
+	}
+	respond 404
+}

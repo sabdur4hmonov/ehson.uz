@@ -45,6 +45,7 @@ cd apps/mobile && flutter pub get && flutter analyze && flutter test
 Keep these commands working. If you change them, update this file and README.md.
 The prayer calendar comparison tool runs from `apps/mobile` with
 `dart run tool/compare_prayer_times.dart <cityId> <dataset.json>`.
+Container builds, TLS setup and snapshot restore checks are documented in [docs/deploy.md](docs/deploy.md).
 
 ## Non-negotiable business rules (Uzbek law + project ethics)
 

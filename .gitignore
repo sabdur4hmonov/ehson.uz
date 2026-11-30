@@ -11,6 +11,8 @@ next-env.d.ts
 .dart_tool/
 .flutter-plugins-dependencies
 build/
+/infra/backups/
+/infra/.secrets/
 .idea/
 .vscode/
 *.iml

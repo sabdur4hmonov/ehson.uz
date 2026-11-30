@@ -1,6 +1,7 @@
 import {
   DeleteObjectCommand,
   GetObjectCommand,
+  HeadBucketCommand,
   HeadObjectCommand,
   PutObjectCommand,
   S3Client,
@@ -42,6 +43,13 @@ export class Storage {
     ) {
       throw new Error('S3_CONFIG_REQUIRED');
     }
+  }
+
+  async ready() {
+    await this.client.send(
+      new HeadBucketCommand({ Bucket: this.bucket }),
+      { abortSignal: AbortSignal.timeout(2000) },
+    );
   }
 
   async put(key: string, contentType: string, contentLength: number) {
