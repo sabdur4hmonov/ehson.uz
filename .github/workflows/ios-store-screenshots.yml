@@ -44,9 +44,14 @@ jobs:
           xcrun simctl list devices available -j > "$RUNNER_TEMP/ehson-devices.json"
           target=$(jq -ce --arg name "$DEVICE_NAME" '[.devices | to_entries | sort_by(.key) | reverse | .[].value[] | select(.name == $name)] | first // error("required simulator unavailable")' "$RUNNER_TEMP/ehson-devices.json")
           device=$(jq -er '.udid' <<< "$target")
-          if [[ "$(jq -r '.state' <<< "$target")" != 'Booted' ]]; then xcrun simctl boot "$device"; fi
-          xcrun simctl bootstatus "$device" -b
-          xcrun simctl status_bar "$device" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState unplugged --batteryLevel 100
+          if ! boot_log=$(xcrun simctl bootstatus "$device" -b 2>&1); then
+            echo "::error title=Simulator boot failed::$(tail -n 4 <<< "$boot_log" | tr '\n' ' ')"
+            exit 1
+          fi
+          echo "$boot_log"
+          if ! xcrun simctl status_bar "$device" override --time "9:41"; then
+            echo '::warning::Simulator kept its original status bar.'
+          fi
           echo "STORE_DEVICE=$device" >> "$GITHUB_ENV"
       - name: Build unsigned iOS simulator app
         run: flutter build ios --simulator --debug --no-codesign --no-pub
