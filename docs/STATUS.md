@@ -15,6 +15,7 @@
 | M9 | Yetim homiyligi, vasiy roziligi va profil tekshiruvi, oylik sinov obunasi, fond orqali so‘rovlar va choraklik hisobot, universitet kontrakti va universitetga to‘lov qoidasi |
 | M10 | MyID bilan ko‘ngilli profili, mobil hisobotlar, GPS va server vaqti, to‘rtinchi bosqichga administrator tasdig‘i, xizmat daqiqalari va reyting. Hashar ro‘yxati va xaritasi, moderatsiya hamda shaxsiy PDF sertifikat. |
 | M11 | Ramazon, fitr miqdori sozlamasi, qazo va namoz ketma-ketligi, Android bosh ekrani vidjeti, oylik sinov sadaqasi hamda oila va jamoa ehsonlari. |
+| M12 | Ixtiyoriy namoz intizomi, qo‘lda tasdiqlash, mahalliy tanaffus, Android sinov buildidagi to‘liq ekran va ilova cheklovi, qurilmadagi rakat sanog‘i. iOS Screen Time huquqi kutilmoqda. |
 
 ## Tekshiruv holati
 
@@ -22,8 +23,9 @@
 - PostGIS migratsiyalari va seed mahalliy bazada bajarildi. Redis va S3 xizmati ishga tushdi. `bucket-init` ikkala bucketni va ularning ruxsatlarini sozladi.
 - TypeScript lint va ishlab chiqarish buildi o‘tdi. Umumiy domenning 9 ta testi hamda alohida PostGIS bazasidagi API e2e sinovi o‘tdi.
 - `pnpm dev` bilan Swagger, kampaniya lentasi, masjid qidiruvi, ommaviy bosh sahifa va admin kirishi tekshirildi. Sinov administratori OTP orqali panelni ochdi. Sinov arizachisi yopiq S3 bucketiga imzolangan URL orqali namuna hujjatini yukladi va arizani yubordi.
-- `flutter analyze` xatosiz yakunlandi va Flutter’ning 18 ta testi o‘tdi. Qazo sanog‘ining mahalliy saqlanishi, namoz ketma-ketligi va Android vidjetiga namoz jadvalini uzatish tekshirildi.
+- `flutter analyze` xatosiz yakunlandi va Flutter’ning 22 ta testi o‘tdi. Namoz eslatmasini bosganda mahalliy tasdiq yozilishi, pauza chegaralari va rakat hisobining sinov holatlari tekshirildi.
 - Android vidjeti resurslari AAPT2 bilan birlashtirildi va Kotlin kodlari Android SDK hamda Flutter embedding sinflari bilan kompilyatsiya qilindi. Vidjetni qurilmada ko‘rish sinovi ochiq.
+- Android sinov manifesti va Accessibility resurslari AAPT2’dan o‘tdi. Kotlin’dagi cheklov xizmati va Flutter kanali kompilyatsiya qilindi. Kamera, fon eslatmasi va cheklovni qurilmada tekshirish ochiq.
 - M9 migratsiyasi mahalliy va test PostGIS bazalarida qo‘llandi. E2E sinovlari yopiq hujjatlar auditi, parallel homiylik so‘rovlari, hisobotlarga kirish va universitet to‘loviga ikki administrator tasdig‘ini tekshirdi.
 - M10 migratsiyalari mahalliy va test PostGIS bazalariga qo‘llandi. Hashar sinovida bitta bo‘sh joyga parallel so‘rovlar, GPS masofasi, xizmat vaqti va sertifikatga kirish tekshirildi. Kirillcha PDF namunasining renderi ko‘rib chiqildi.
 - M11 e2e sinovida oylik ehsonning parallel ishga tushganda bir marta yozilishi, oy oxiridagi sana, reja bekor qilinishi, guruhga ruxsat hamda zakot jamining alohida saqlanishi tekshirildi.
@@ -75,3 +77,7 @@ Markazi yoki aniq joyi tasdiqlanishi kerak bo‘lgan tumanlar orasida quyidagila
 - Ramazon boshlanishi va 29 yoki 30 kunlik davomiylik tasdiqlangan yillik taqvimdan sozlanadi. Ilova ulanish uzilganda oxirgi taqvimni ishlatadi. Taroveh eslatmasi xufton vaqtiga bog‘langan. Fitr miqdori va fond e’loni yillik sozlama orqali belgilanadi.
 - Android vidjeti keyingi sakkiz kunning jadvalini qurilmada saqlaydi. Yangilash tizimning odatiy vidjet davri va yaqin namoz vaqtiga sozlangan noaniq alarm orqali amalga oshadi. [Android vidjetlari](https://developer.android.com/develop/ui/views/appwidgets/advanced)
 - Oylik reja birinchi marta keyingi oyda ishga tushadi. Qisqa oyda oxirgi sana ishlatiladi va o‘tib ketgan oylar qayta hisoblanmaydi. Oylik to‘lov simulyatsiyasi ishlab chiqarish muhitida o‘chiq. Guruhda faqat ishtirokchilar jami mablag‘ni ko‘radi, taklif kodini guruh egasi oladi.
+- Google Play’da Android 14+ to‘liq ekran ruxsati uchun ilovaning asosiy vazifasi va deklaratsiya tekshiriladi. Accessibility ishlatilsa, do‘kon deklaratsiyasi va ilovadagi aniq rozilik talab qilinadi. Ushbu ruxsatlar Android sinov manifestida. Release buildida oddiy bildirishnoma foydalanuvchi bosganda namoz ekranini ochadi. [Google Play ruxsatlari](https://support.google.com/googleplay/android-developer/answer/16558241) [AccessibilityService](https://support.google.com/googleplay/android-developer/answer/10964491)
+- Android cheklovi faqat foydalanuvchi tanlagan ilovalar uchun. Accessibility sahifa mazmunini olish huquqiga ega emas. Namoz oynasi 45 daqiqadan so‘ng yopiladi. «Hozir o‘tkazib yuborish» har doim mavjud va tizim sozlamalari cheklovga kirmaydi. Tanaffusda sabab qayd qilinmaydi.
+- Rakat sanog‘i Android’da foydalanuvchi kamerani yoqqach ML Kit orqali qurilmada ishlaydi. Kadrlar saqlanmaydi va tarmoq orqali yuborilmaydi. 0.11.0 versiyasi iOS’ning loyihadagi 15.0 chegarasini saqlash uchun tanlandi. Jismoniy Android qurilmasida aniqlik va bildirishnoma sinovi ochiq. [ML Kit](https://developers.google.com/ml-kit/vision/pose-detection) [Flutter plaginining 0.11.0 versiyasi](https://pub.dev/packages/google_mlkit_pose_detection/versions/0.11.0)
+- iOS’da eslatma va qo‘lda tasdiqlash ishlatiladi. Screen Time uchun Family Controls entitlementi, ruxsat oqimi va Managed Settings adapteri keyingi integratsiya. [Apple Family Controls](https://developer.apple.com/documentation/familycontrols)

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 import 'core/i18n.dart';
 import 'core/reminders.dart';
@@ -18,7 +19,12 @@ import 'features/mosques/mosques.dart';
 import 'features/prayer/prayer_page.dart';
 import 'features/prayer/prayer_config.dart';
 import 'features/prayer/prayer_widget.dart';
+import 'features/prayer_focus/focus_page.dart';
+import 'features/prayer_focus/focus_platform.dart';
+import 'features/prayer_focus/focus_settings.dart';
+import 'features/prayer_focus/rakah_page.dart';
 import 'features/qazo/qazo_page.dart';
+import 'features/qazo/worship_ledger.dart';
 import 'features/ramadan/ramadan_page.dart';
 import 'features/settings/settings_page.dart';
 import 'features/sponsorship/sponsorship_page.dart';
@@ -52,6 +58,21 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/hashar', builder: (_, _) => const HasharPage()),
       GoRoute(path: '/ramadan', builder: (_, _) => const RamadanPage()),
       GoRoute(path: '/qazo', builder: (_, _) => const QazoPage()),
+      GoRoute(
+        path: '/prayer-focus',
+        builder: (_, _) => const PrayerFocusPage(),
+      ),
+      GoRoute(
+        path: '/prayer-focus/counter',
+        builder: (_, _) => const RakahPage(),
+      ),
+      GoRoute(
+        path: '/prayer-focus/:day/:prayer',
+        builder: (_, state) => PrayerFocusAlertPage(
+          day: state.pathParameters['day']!,
+          prayer: state.pathParameters['prayer']!,
+        ),
+      ),
       GoRoute(path: '/giving', builder: (_, _) => const GivingOptionsPage()),
       GoRoute(
         path: '/giving/:id',
@@ -151,17 +172,21 @@ class ReminderLifecycle extends ConsumerStatefulWidget {
 class _ReminderLifecycleState extends ConsumerState<ReminderLifecycle>
     with WidgetsBindingObserver {
   String? previousLocale;
+  String? lastFocusPrompt;
   bool resyncing = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    prayerReminderOpen.addListener(_openNotification);
+    _openNotification();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    prayerReminderOpen.removeListener(_openNotification);
     super.dispose();
   }
 
@@ -173,6 +198,10 @@ class _ReminderLifecycleState extends ConsumerState<ReminderLifecycle>
     previousLocale = copy.tag;
     unawaited(sync(copy));
     unawaited(publishPrayerWidget(ref.read(currentCity), copy));
+    _publishFocus(copy);
+    unawaited(
+      readPendingFocus().then((payload) => _showFocus(payload, fromTap: true)),
+    );
   }
 
   @override
@@ -181,6 +210,12 @@ class _ReminderLifecycleState extends ConsumerState<ReminderLifecycle>
       final copy = Copy.of(context);
       unawaited(sync(copy));
       unawaited(publishPrayerWidget(ref.read(currentCity), copy));
+      _publishFocus(copy);
+      unawaited(
+        readPendingFocus().then(
+          (payload) => _showFocus(payload, fromTap: true),
+        ),
+      );
     }
   }
 
@@ -190,7 +225,8 @@ class _ReminderLifecycleState extends ConsumerState<ReminderLifecycle>
     try {
       final alerts = ref.read(prayerAlerts).toSet();
       final minutes = ref.read(reminderMinutes);
-      if (alerts.isNotEmpty) {
+      final focus = ref.read(focusEnabled);
+      if (alerts.isNotEmpty || focus) {
         await ref.read(citiesProvider.future);
         if (!mounted) return;
         await syncPrayerReminders(
@@ -198,6 +234,9 @@ class _ReminderLifecycleState extends ConsumerState<ReminderLifecycle>
           alerts,
           ref.read(audible),
           copy,
+          focus: focus,
+          pauseUntil: ref.read(focusPauseUntil),
+          fullScreen: ref.read(focusFullScreen),
         );
       }
       if (minutes != null && mounted) {
@@ -223,11 +262,100 @@ class _ReminderLifecycleState extends ConsumerState<ReminderLifecycle>
     }
   }
 
+  void _openNotification() {
+    final payload = prayerReminderOpen.value;
+    if (payload == null) return;
+    prayerReminderOpen.value = null;
+    _showFocus(payload, fromTap: true);
+  }
+
+  void _showFocus(String? payload, {bool fromTap = false}) {
+    final parsed = parseFocusPayload(payload);
+    if (parsed == null ||
+        (!fromTap && payload == lastFocusPrompt) ||
+        !mounted) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          (!fromTap && payload == lastFocusPrompt) ||
+          !focusActiveAt(
+            ref.read(focusEnabled),
+            ref.read(focusPauseUntil),
+            DateTime.now(),
+          )) {
+        return;
+      }
+      final date = DateTime.parse('${parsed.day}T00:00:00Z');
+      if (WorshipLedger.decode(
+        ref.read(worshipLog),
+      ).completedOn(date).contains(parsed.prayer)) {
+        return;
+      }
+      lastFocusPrompt = payload;
+      final router = ref.read(routerProvider);
+      final route = '/prayer-focus/${parsed.day}/${parsed.prayer}';
+      if (router.routeInformationProvider.value.uri.path != route) {
+        router.push(route);
+      }
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  void _promptIfDue(DateTime? time) {
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    if (lifecycle != null && lifecycle != AppLifecycleState.resumed) return;
+    if (time == null ||
+        !focusActiveAt(
+          ref.read(focusEnabled),
+          ref.read(focusPauseUntil),
+          time,
+        )) {
+      return;
+    }
+    final router = ref.read(routerProvider);
+    if (![
+      '/',
+      '/prayer',
+    ].contains(router.routeInformationProvider.value.uri.path)) {
+      return;
+    }
+    final date = tz.TZDateTime.from(time, uzbekistan);
+    final city = ref.read(currentCity);
+    final calendar = ref
+        .read(calendarProvider((city: city.id, year: date.year)))
+        .valueOrNull;
+    final times = prayerSchedule(city, date, calendar);
+    for (final prayer in prayerIds) {
+      final elapsed = time.difference(times[prayer]!);
+      if (!elapsed.isNegative && elapsed < const Duration(minutes: 1)) {
+        _showFocus(focusPayload(date, prayer));
+      }
+    }
+  }
+
+  void _publishFocus(Copy copy) => unawaited(
+    publishFocusSettings(
+      ref.read(currentCity),
+      copy,
+      enabled: ref.read(focusEnabled),
+      pauseUntil: ref.read(focusPauseUntil),
+      selection: ref.read(focusBlockedPackages),
+      ledger: WorshipLedger.decode(ref.read(worshipLog)),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     ref.listen(currentCity, (_, city) {
       unawaited(publishPrayerWidget(city, Copy.of(context)));
+      _publishFocus(Copy.of(context));
     });
+    ref.listen(tick, (_, value) => _promptIfDue(value.valueOrNull));
+    ref.listen(focusEnabled, (_, _) => _publishFocus(Copy.of(context)));
+    ref.listen(focusPauseUntil, (_, _) => _publishFocus(Copy.of(context)));
+    ref.listen(focusBlockedPackages, (_, _) => _publishFocus(Copy.of(context)));
+    ref.listen(worshipLog, (_, _) => _publishFocus(Copy.of(context)));
     return widget.child;
   }
 }

@@ -117,6 +117,10 @@ Mobil «Namoz» bo‘limidagi Ramazon sahifasi saqlangan taqvim bilan oflayn ish
 
 Android bosh ekranidagi «Keyingi namoz» vidjeti tanlangan shahar va keyingi namoz vaqtini ko‘rsatadi. Ilova ochilganda yoki shahar tanlovi o‘zgarganda vidjet uchun keyingi sakkiz kunlik ma’lumot tayyorlanadi.
 
+«Namoz intizomi» ixtiyoriy. Android va iOS’da eslatma bosilganda namoz ekrani ochiladi va «O‘qidim» belgisi qurilmada saqlanadi. Tanaffusni bir bosishda 24 soatga yoqish yoki muddatidan oldin tugatish mumkin.
+
+Android sinov buildida foydalanuvchi tizimdan ruxsat bergach, fon uchun to‘liq ekran eslatmasi va tanlangan ilovalarda vaqtinchalik cheklov mavjud. Rakat sanog‘ida kamera Android’da alohida yoqiladi. iOS’da qo‘lda tasdiqlash va sanoq mavjud, Screen Time ulanishi uchun Family Controls huquqi kerak. [Google Play ruxsatlari](https://support.google.com/googleplay/android-developer/answer/16558241) · [Apple Family Controls](https://developer.apple.com/documentation/familycontrols)
+
 ## Oylik va jamoaviy ehson
 
 Mobil «Ehson» bo‘limida oylik sinov sadaqasi sozlanadi yoki to‘xtatiladi. Har safar navbatdagi to‘lov paytida ustuvorligi eng yuqori bo‘lgan ochiq e’lon tanlanadi. Oila yoki jamoa guruhi bitta fond e’loniga bog‘lanadi. Ishtirokchilar taklif kodi bilan qo‘shiladi va guruh sahifasi tasdiqlangan jami hamda zakot miqdorini ko‘rsatadi.

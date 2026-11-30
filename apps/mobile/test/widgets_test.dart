@@ -11,6 +11,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:mobile/app.dart';
 import 'package:mobile/core/api.dart';
 import 'package:mobile/core/i18n.dart';
+import 'package:mobile/core/reminders.dart';
 import 'package:mobile/core/store.dart';
 import 'package:mobile/features/dhikr/dhikr.dart';
 import 'package:mobile/features/prayer/prayer_config.dart';
@@ -307,6 +308,19 @@ void main() {
     expect(find.text('Fixture Hashar'), findsOneWidget);
     expect(find.text('${copy['hasharAvailable']} · 8'), findsOneWidget);
     expect(find.text(copy['hasharMap']), findsOneWidget);
+  });
+
+  testWidgets('a tapped focus reminder records a private manual confirmation', (
+    tester,
+  ) async {
+    await fixture.put('prayer-focus-enabled', true);
+    await launch(tester, request: resolveFeed);
+    prayerReminderOpen.value = 'prayer-focus:2026-11-29:isha';
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(copy['focusDone']));
+    await tester.pumpAndSettle();
+    final history = (fixture.get('worship-ledger') as Map)['daily'] as Map;
+    expect(history['2026-11-29'], ['isha']);
   });
 
   testWidgets('tasbih increments and resets', (tester) async {

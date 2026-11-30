@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="focus_service_title">Режим намаза (тест)</string>
+    <string name="focus_service_description">Показывает напоминание в выбранных приложениях. Проверяется только идентификатор активного приложения.</string>
+</resources>

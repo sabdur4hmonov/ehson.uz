@@ -11,6 +11,7 @@ import 'package:timezone/timezone.dart' as tz;
 import '../../core/i18n.dart';
 import '../../core/reminders.dart';
 import '../../core/store.dart';
+import '../prayer_focus/focus_settings.dart';
 import 'prayer_config.dart';
 
 final currentCity = Provider<City>((ref) {
@@ -75,6 +76,11 @@ class PrayerPage extends ConsumerWidget {
           leading: const Icon(Icons.fact_check_outlined),
           title: Text(copy['qazo']),
           onTap: () => context.push('/qazo'),
+        ),
+        ListTile(
+          leading: const Icon(Icons.do_not_disturb_on_outlined),
+          title: Text(copy['focusTitle']),
+          onTap: () => context.push('/prayer-focus'),
         ),
       ],
     );
@@ -292,6 +298,9 @@ Future<void> refreshPrayers(BuildContext context, WidgetRef ref) async {
       enabled,
       ref.read(audible),
       copy,
+      focus: ref.read(focusEnabled),
+      pauseUntil: ref.read(focusPauseUntil),
+      fullScreen: ref.read(focusFullScreen),
     );
   } catch (_) {
     if (context.mounted) {

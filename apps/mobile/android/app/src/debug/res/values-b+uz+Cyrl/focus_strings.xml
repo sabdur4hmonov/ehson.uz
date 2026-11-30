@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="focus_service_title">Намоз интизоми (синов)</string>
+    <string name="focus_service_description">Сиз танлаган иловалар олдида намоз эслатмасини кўрсатади. Фақат олдиндаги илованинг идентификатори текширилади.</string>
+</resources>

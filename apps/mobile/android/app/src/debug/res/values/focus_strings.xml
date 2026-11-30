@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="focus_service_title">Namoz intizomi (sinov)</string>
+    <string name="focus_service_description">Siz tanlagan ilovalar oldida namoz eslatmasini ko‘rsatadi. Faqat oldindagi ilovaning identifikatori tekshiriladi.</string>
+</resources>

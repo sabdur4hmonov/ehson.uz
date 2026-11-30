@@ -1,11 +1,14 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter/foundation.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../features/prayer/prayer_config.dart';
+import '../features/prayer_focus/focus_settings.dart';
 import '../features/ramadan/ramadan_calendar.dart';
 import 'i18n.dart';
 
 final notifications = FlutterLocalNotificationsPlugin();
+final prayerReminderOpen = ValueNotifier<String?>(null);
 
 Future<void> initReminders() async {
   await notifications.initialize(
@@ -17,7 +20,13 @@ Future<void> initReminders() async {
         requestSoundPermission: false,
       ),
     ),
+    onDidReceiveNotificationResponse: (response) =>
+        prayerReminderOpen.value = response.payload,
   );
+  final launch = await notifications.getNotificationAppLaunchDetails();
+  if (launch?.didNotificationLaunchApp == true) {
+    prayerReminderOpen.value = launch?.notificationResponse?.payload;
+  }
 }
 
 Future<bool> reminderPermission() async {
@@ -35,12 +44,28 @@ Future<bool> reminderPermission() async {
   return await apple?.requestPermissions(alert: true, sound: true) ?? false;
 }
 
-NotificationDetails _details(Copy copy, bool sound) => NotificationDetails(
+Future<bool> fullScreenReminderPermission() async {
+  if (!kDebugMode || defaultTargetPlatform != TargetPlatform.android) {
+    return false;
+  }
+  final android = notifications
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >();
+  return await android?.requestFullScreenIntentPermission() ?? false;
+}
+
+NotificationDetails _details(
+  Copy copy,
+  bool sound, {
+  bool fullScreen = false,
+}) => NotificationDetails(
   android: AndroidNotificationDetails(
     sound ? 'reminders-sound' : 'reminders-silent',
     sound ? copy['deviceSound'] : copy['silent'],
     playSound: sound,
     importance: Importance.high,
+    fullScreenIntent: fullScreen,
   ),
   iOS: DarwinNotificationDetails(presentSound: sound),
 );
@@ -49,10 +74,13 @@ Future<void> syncPrayerReminders(
   City city,
   Set<String> enabled,
   bool sound,
-  Copy copy,
-) async {
+  Copy copy, {
+  bool focus = false,
+  int pauseUntil = 0,
+  bool fullScreen = false,
+}) async {
   final now = tz.TZDateTime.now(uzbekistan);
-  final calendar = enabled.isEmpty
+  final calendar = enabled.isEmpty && !focus
       ? null
       : await loadTimetable(city.id, now.year);
   final pending = await notifications.pendingNotificationRequests();
@@ -63,14 +91,25 @@ Future<void> syncPrayerReminders(
     final date = tz.TZDateTime(uzbekistan, now.year, now.month, now.day + day);
     final times = prayerSchedule(city, date, calendar);
     for (final entry in times.entries) {
-      if (!enabled.contains(entry.key) || !entry.value.isAfter(now)) continue;
+      if (!prayerIds.contains(entry.key) || !entry.value.isAfter(now)) continue;
+      final focused = focusActiveAt(focus, pauseUntil, entry.value);
+      if (!enabled.contains(entry.key) && !focused) continue;
       await notifications.zonedSchedule(
         100 + day * 5 + prayerIds.indexOf(entry.key),
         copy[entry.key],
-        copy['prayer'],
+        copy[focused ? 'focusPrompt' : 'prayer'],
         entry.value,
-        _details(copy, sound),
+        _details(
+          copy,
+          sound,
+          fullScreen:
+              focused &&
+              fullScreen &&
+              kDebugMode &&
+              defaultTargetPlatform == TargetPlatform.android,
+        ),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        payload: focused ? focusPayload(date, entry.key) : null,
       );
     }
   }

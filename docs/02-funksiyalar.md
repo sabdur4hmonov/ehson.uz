@@ -152,6 +152,7 @@ Usullar (foydalanuvchi bittasini tanlaydi):
 Qo'shimcha:
 - Qazo namozlar hisobi
 - Qazo qoldig‘i har namoz uchun alohida yuritiladi. Kunlik belgilar va to‘liq kunlar ketma-ketligi ilovaning mahalliy xotirasida saqlanadi.
+- Namoz intizomi sozlamasi o‘chirilgan holda boshlanadi. Faollashtirilganda telefon eslatma beradi va «O‘qidim» belgisi mahalliy kundalikni yangilaydi. Kasallik, safar va ayollar uchun tanaffus tanlovlari faqat tugash vaqtini saqlaydi.
 - Ketma-ketlik (streak) — lekin shaxsiy, ommaviy emas
 - Ayollar uchun hayz kunlarida rejimni to'xtatish (maxfiy, bir tugma bilan)
 - Kasallik/safar rejimi

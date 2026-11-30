@@ -82,7 +82,7 @@ flutter run --dart-define=API_URL=http://10.0.2.2:3001 --dart-define=MOCK_MYID=t
 
 ## 7. Backlog
 
-### M6 — finish (state: API/web/admin run locally, 18 Flutter tests, lockfiles exist)
+### M6 — finish (state: API/web/admin run locally, 22 Flutter tests, lockfiles exist)
 - [x] Commit and push everything done so far (see blocker handling if git is denied).
 - [x] Clean-clone test: clone into a temp folder, follow README only, everything starts. Fix README gaps.
 - [ ] Mobile verification without emulator if disk is short: `flutter build apk --debug` succeeds; add integration-style widget tests for home, prayer, charity feed, zakat.
@@ -115,10 +115,10 @@ flutter run --dart-define=API_URL=http://10.0.2.2:3001 --dart-define=MOCK_MYID=t
 - [x] Recurring monthly donation to "most urgent"; group (family/team) donations.
 
 ### M12 — Namoz intizomi rejimi (opt-in, private)
-- [ ] Full-screen prayer-time reminder; optional blocking of chosen apps until "o'qidim". Research current Google Play policy (overlay/Accessibility/UsageStats) and implement only a compliant approach; document in STATUS.
-- [ ] Optional on-device rak'ah counting (`google_mlkit_pose_detection`); frames never leave the device.
-- [ ] iOS: reminders + manual confirm; Screen Time API as a documented stub.
-- [ ] Pause modes: illness, travel, private one-tap pause for women. Nothing is ever shared.
+- [x] Full-screen prayer-time reminder; optional blocking of chosen apps until "o'qidim". Research current Google Play policy (overlay/Accessibility/UsageStats) and implement only a compliant approach; document in STATUS.
+- [x] Optional on-device rak'ah counting (`google_mlkit_pose_detection`); frames never leave the device.
+- [x] iOS: reminders + manual confirm; Screen Time API as a documented stub.
+- [x] Pause modes: illness, travel, private one-tap pause for women. Nothing is ever shared.
 
 ### M13 — SOS (pilot, feature flag off by default)
 - [ ] Per `docs/02-funksiyalar.md` C1: MyID-only; types tibbiy (103 first) / yo'lda qoldim / adashdim / xavf (102/112 + trusted contacts only, never civilians); trusted contacts first; verified volunteers only; approximate location until accepted; photo only to accepted volunteer, deleted on close; "women volunteers only"; abuse reports + permanent ban; WebSocket; PostGIS radius; location retention ≤30 days.
