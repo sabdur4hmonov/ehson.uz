@@ -17,6 +17,7 @@
 | M11 | Ramazon, fitr miqdori sozlamasi, qazo va namoz ketma-ketligi, Android bosh ekrani vidjeti, oylik sinov sadaqasi hamda oila va jamoa ehsonlari. |
 | M12 | Ixtiyoriy namoz intizomi, qo‘lda tasdiqlash, mahalliy tanaffus, Android sinov buildidagi to‘liq ekran va ilova cheklovi, qurilmadagi rakat sanog‘i. iOS Screen Time huquqi kutilmoqda. |
 | M13 | Bayroq ortidagi SOS sinovi, PostGIS radiusi, MyID va ishonchli kontaktlar, WebSocket va kiruvchi xabarlar, yopiq joylashuv hamda rasmlar, shikoyat bo‘yicha admin moderatsiyasi. |
+| M14 | Kompaniya kabineti, bir nechta ochiq e’longa jamoaviy ehson, egasiga yopiq yillik PDF hisobot. |
 
 ## Tekshiruv holati
 
@@ -31,10 +32,12 @@
 - M10 migratsiyalari mahalliy va test PostGIS bazalariga qo‘llandi. Hashar sinovida bitta bo‘sh joyga parallel so‘rovlar, GPS masofasi, xizmat vaqti va sertifikatga kirish tekshirildi. Kirillcha PDF namunasining renderi ko‘rib chiqildi.
 - M11 e2e sinovida oylik ehsonning parallel ishga tushganda bir marta yozilishi, oy oxiridagi sana, reja bekor qilinishi, guruhga ruxsat hamda zakot jamining alohida saqlanishi tekshirildi.
 - M13 migratsiyasi mahalliy va test PostGIS bazalariga qo‘llandi. API sinovida MyID, hudud tashqarisidagi so‘rov, bir martalik WebSocket chiptasi, xavf xabarining auditoriyasi, masofa va ayol ko‘ngilli filtri, aniq koordinata va rasmga kirish, doimiy blok hamda o‘chirish tekshirildi. Ikki Flutter sinovi standart builddagi o‘chiq holat va tibbiy so‘rovning 103 qadamini tekshirdi.
+- Kompaniya migratsiyasi mahalliy va test PostGIS bazalariga qo‘llandi. Sinov yil chegarasini Toshkent vaqti bilan, tasdiqlangan mablag‘ va zakotni alohida, PDF ruxsatini esa guruh egasi orqali tekshirdi. Ikki sahifali kirillcha namuna renderi ko‘rib chiqildi.
 - M1–M8 asosiy o‘zgarishlari `d74d28a` commitida saqlandi va `origin/main` ga yuborildi.
 - `e20d307` GitHub’dan alohida katalogga klonlandi. Muzlatilgan lockfile bilan o‘rnatish, yangi PostGIS bazasida migratsiyalar va seed, `pnpm dev`, veb, admin, Swagger, masjid so‘rovi va botning mahalliy rejimi tekshirildi. Mavjud mahalliy Docker xizmatlari qayta ishlatildi.
 - Disk joyi bo‘shatilgach Android emulyatori yuklandi. Loyiha diskidagi Gradle keshi bilan `flutter build apk --debug` yakunlandi va APK emulyatorga o‘rnatildi. Kotlin incremental kompilyatsiyasi kesh boshqa diskda bo‘lgan muhit uchun o‘chirilgan. [Kotlin hujjatlari](https://kotlinlang.org/docs/gradle-compilation-and-caches.html)
 - 16 KB x86_64 emulyatori debug builddagi mahalliy kutubxonalar uchun moslik rejimini talab qildi. Ilova shu rejimda ochildi. Relizdan oldin paketdagi kutubxonalar va 16 KB qurilmada ishga tushish alohida tekshiriladi. [Android 16 KB qo‘llanmasi](https://developer.android.com/guide/practices/page-sizes)
+- Android emulyatorida bosh sahifa, namoz jadvali, mahalliy API’dagi ehson lentasi va zakot sahifasi ochildi.
 
 ## Tumanlar qamrovi
 
@@ -84,3 +87,4 @@ Markazi yoki aniq joyi tasdiqlanishi kerak bo‘lgan tumanlar orasida quyidagila
 - Rakat sanog‘i Android’da foydalanuvchi kamerani yoqqach ML Kit orqali qurilmada ishlaydi. Kadrlar saqlanmaydi va tarmoq orqali yuborilmaydi. 0.11.0 versiyasi iOS’ning loyihadagi 15.0 chegarasini saqlash uchun tanlandi. Jismoniy Android qurilmasida aniqlik va bildirishnoma sinovi ochiq. [ML Kit](https://developers.google.com/ml-kit/vision/pose-detection) [Flutter plaginining 0.11.0 versiyasi](https://pub.dev/packages/google_mlkit_pose_detection/versions/0.11.0)
 - iOS’da eslatma va qo‘lda tasdiqlash ishlatiladi. Screen Time uchun Family Controls entitlementi, ruxsat oqimi va Managed Settings adapteri keyingi integratsiya. [Apple Family Controls](https://developer.apple.com/documentation/familycontrols)
 - SOS API va mobil buildda odatda o‘chiq. So‘rov ikki soat ochiq turadi, ko‘ngilli joylashuvi bir soat ishlatiladi. Vazifalar navbati koordinatalarni tozalaydi va yopiq rasmlarni o‘chirishni qayta urinadi. Tibbiy yordam tugmasi telefon ilovasini ochadi. Qo‘ng‘iroq tugaganini tizim tasdiqlay olmaydi. Shoshilinch xizmat raqamlari va mobil sinov sozlamalari README’da keltirilgan.
+- Kompaniya hisobotida yil mablag‘ e’longa ajratilgan sana bo‘yicha belgilanadi. Guruh egasi PDF oladi. Ishtirokchilar guruhda umumiy miqdorni ko‘radi. Avvalgi oila va jamoa guruhlari bitta e’longa bog‘langan.

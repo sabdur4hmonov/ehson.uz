@@ -142,7 +142,11 @@ export class DonationsService {
     const amountTiyin = BigInt(dto.amountTiyin);
     const fundAccount = await this.db.atomic(async (tx) => {
       if (groupId && (!actor || !(await tx.donationGroupMember.count({
-        where: { groupId, userId: actor.id, group: { campaignId: dto.campaignId } },
+        where: {
+          groupId,
+          userId: actor.id,
+          group: { OR: [{ campaignId: dto.campaignId }, { kind: 'COMPANY' }] },
+        },
       })))) throw new NotFoundException('DONATION_GROUP_NOT_FOUND');
       const campaign = await tx.campaign.findUniqueOrThrow({
         where: { id: dto.campaignId },
@@ -233,7 +237,7 @@ export class DonationsService {
   private async allocate(tx: Prisma.TransactionClient, campaign: Campaign, donation: Donation, now: Date) {
     await tx.donation.update({
       where: { id: donation.id },
-      data: { campaignId: campaign.id, status: 'PAID' },
+      data: { campaignId: campaign.id, status: 'PAID', allocatedAt: now },
     });
     const updated = await tx.campaign.update({
       where: { id: campaign.id },

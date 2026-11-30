@@ -125,6 +125,8 @@ Android sinov buildida foydalanuvchi tizimdan ruxsat bergach, fon uchun to‘liq
 
 Mobil «Ehson» bo‘limida oylik sinov sadaqasi sozlanadi yoki to‘xtatiladi. Har safar navbatdagi to‘lov paytida ustuvorligi eng yuqori bo‘lgan ochiq e’lon tanlanadi. Oila yoki jamoa guruhi bitta fond e’loniga bog‘lanadi. Ishtirokchilar taklif kodi bilan qo‘shiladi va guruh sahifasi tasdiqlangan jami hamda zakot miqdorini ko‘rsatadi.
 
+Kompaniya guruhida qatnashchilar har ehson uchun ochiq e’lonni tanlaydi. Guruh egasi yilni tanlab shaxsiy PDF hisobotni oladi. Toshkent vaqti bo‘yicha fondga ajratilgan ehsonlar e’lon kesimida jamlanadi. Zakot alohida ko‘rsatiladi.
+
 ## SOS sinovi
 
 SOS odatda o‘chirilgan. Mahalliy sinov uchun API’da `SOS_ENABLED=true`, `SOS_PILOT_LAT`, `SOS_PILOT_LNG` va `SOS_PILOT_RADIUS_METERS` ni sozlang. Mobil ilovani `--dart-define=SOS_PILOT=true` bilan ishga tushiring. API, PostGIS, Redis va vazifalar navbati ishlayotganida MyID tasdiqlangan akkaunt «Yana» bo‘limidan SOS’ni ochishi mumkin.

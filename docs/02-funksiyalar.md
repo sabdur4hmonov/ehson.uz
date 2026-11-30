@@ -85,6 +85,8 @@ Qo'shimcha qoidalar:
 - Yopilish xulosasida maqsad summasidan ortiq yig‘ilgan qism ham ko‘rsatiladi.
 - Telegram kanaliga e’lon ochilishi va yopilish xulosasi navbat orqali yuboriladi. Mini App’da e’lonlar, ehson va zakot hisoblagichi ochiladi. Ehson qilish uchun foydalanuvchi botda o‘z raqamini ulashadi va mavjud hisobini bog‘laydi.
 
+**Kompaniya kabineti.** Taklif bilan kirgan jamoa a’zolari istalgan ochiq fond e’loniga guruh nomidan ehson qiladi. Egasi ajratilgan ehsonlar va zakot jamini tanlangan yil bo‘yicha PDFda olishi mumkin. Hisobotda ehsonchi shaxsi chiqarilmaydi.
+
 ### A6. Natura ehson 🔵
 
 Pul emas, narsa: kiyim, oziq-ovqat, dori, maishiy texnika, kitob. Ko'ngillilar yetkazib beradi.

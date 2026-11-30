@@ -124,7 +124,7 @@ flutter run --dart-define=API_URL=http://10.0.2.2:3001 --dart-define=MOCK_MYID=t
 - [x] Per `docs/02-funksiyalar.md` C1: MyID-only; types tibbiy (103 first) / yo'lda qoldim / adashdim / xavf (102/112 + trusted contacts only, never civilians); trusted contacts first; verified volunteers only; approximate location until accepted; photo only to accepted volunteer, deleted on close; "women volunteers only"; abuse reports + permanent ban; WebSocket; PostGIS radius; location retention ≤30 days.
 
 ### M14 — Qo'shimchalar
-- [ ] Kompaniyalar kabineti (team donations, yearly PDF report).
+- [x] Kompaniyalar kabineti (team donations, yearly PDF report).
 - [ ] "Osilgan non" (partner bakeries, prepaid items, one-time QR, partner scan, monthly settlement).
 - [ ] Ovozli ariza (Uzbek speech-to-text interface + stub; user always confirms text).
 - [ ] Qon donorligi (donor card, requests only from verified hospitals, nearby matching, 60-day cooldown).

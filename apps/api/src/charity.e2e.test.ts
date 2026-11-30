@@ -12,6 +12,7 @@ import { WebSocket } from 'ws';
 import { AppModule } from './app';
 import { CampaignService } from './campaigns';
 import { Clock, Database } from './core';
+import * as companyReport from './company-report';
 import { DonationPlans } from './donation-plans';
 import { configure } from './main';
 import { Khatms } from './khatms';
@@ -475,6 +476,75 @@ const fakeId = randomUUID();
       expect(await db.donation.findUniqueOrThrow({ where: { id: payment.body.id } })).toMatchObject({ anonymous: true, status: 'PAID' });
     } finally {
       clock = previous;
+    }
+  }, 60_000);
+
+  it('reports only allocated company donations in the selected Tashkent year', async () => {
+    const owner = await auth(['DONOR']);
+    const member = await auth(['DONOR']);
+    const outsider = await auth(['DONOR']);
+    const beneficiary = await auth(['BENEFICIARY']);
+    const api = request(app.getHttpServer());
+    const fund = await fixtureFund();
+    const details = {
+      fundId: fund.id, beneficiaryId: beneficiary.id, purpose: 'Fixture purpose',
+      region: 'Test', category: 'FOOD' as const, riskLevel: 'OTHER' as const, targetTiyin: 3000000n,
+      deadline: new Date('2028-02-01T00:00:00Z'), state: 'COLLECTING' as const, zakatEligible: true,
+    };
+    const [first, second] = await Promise.all(['Fixture first campaign', 'Fixture second campaign']
+      .map((title) => db.campaign.create({ data: { ...details, title } })));
+    const previous = clock;
+    const render = jest.spyOn(companyReport, 'renderCompanyReport');
+    try {
+      clock = new Date('2027-12-31T18:55:00Z');
+      const create = (data: object) => api.post('/donation-groups').set('Authorization', owner.header)
+        .send({ name: 'Fixture company', kind: 'COMPANY', ...data });
+      await create({ campaignId: first.id }).expect(400);
+      const group = await create({}).expect(201);
+      const path = '/donation-groups/' + String(group.body.id);
+      const gift = (header: string, data: object) =>
+        api.post(path + '/donations').set('Authorization', header)
+          .send({ type: 'SADAQA', amountTiyin: '100125', ...data });
+      const confirm = async (result: request.Response) => {
+        const token = new URL(result.body.paymentUrl).searchParams.get('token');
+        await api.post('/donations/webhook/mock')
+          .send({ providerTxId: result.body.id, token }).expect(201, { status: 'PAID' });
+      };
+      await gift(outsider.header, { campaignId: first.id }).expect(404);
+      await api.post('/donation-groups/join').set('Authorization', member.header)
+        .send({ code: group.body.inviteCode }).expect(201);
+      await gift(member.header, {}).expect(400);
+      await confirm(await gift(member.header, { campaignId: first.id }).expect(201));
+      clock = new Date('2027-12-31T19:00:00Z');
+      await confirm(await gift(owner.header, {
+        campaignId: second.id, type: 'ZAKAT', amountTiyin: '200250',
+      }).expect(201));
+      await gift(member.header, { campaignId: second.id }).expect(201);
+      const totals = await api.get(path).set('Authorization', member.header).expect(200);
+      expect(totals.body).toMatchObject({ paidTiyin: '300375', zakatTiyin: '200250', campaignId: null });
+      const report = (year: number, header: string) =>
+        api.get(path + '/annual-report/' + year).set('Authorization', header).query({ locale: 'uz-Cyrl' });
+      await report(2027, member.header).expect(404);
+      await report(2027, outsider.header).expect(404);
+      await report(2029, owner.header).expect(400);
+      const file = await report(2027, owner.header).responseType('blob')
+        .expect(200).expect('Cache-Control', 'private, no-store');
+      expect(file.headers['content-type']).toMatch(/application\/pdf/);
+      const contents = await PDFDocument.load(file.body as Buffer);
+      expect(contents.getPageCount()).toBe(1);
+      expect(contents.getTitle()).toBe('Йиллик эҳсон ҳисоботи 2027');
+      expect(render).toHaveBeenLastCalledWith({
+        name: 'Fixture company', year: 2027,
+        campaigns: [{ name: first.title, sadaqa: 100125n, zakat: 0n }],
+      }, 'uz-Cyrl');
+      await report(2028, owner.header).expect(200);
+      expect(render).toHaveBeenLastCalledWith({
+        name: 'Fixture company', year: 2028,
+        campaigns: [{ name: second.title, sadaqa: 0n, zakat: 200250n }],
+      }, 'uz-Cyrl');
+    } finally {
+      clock = previous;
+      render.mockRestore();
     }
   }, 60_000);
 

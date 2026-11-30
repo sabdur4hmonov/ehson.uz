@@ -395,7 +395,7 @@ class _DonatePageState extends ConsumerState<DonatePage> {
       final response = await api.post(
         groupId == null ? '/donations' : '/donation-groups/$groupId/donations',
         {
-          if (groupId == null) 'campaignId': widget.id,
+          'campaignId': widget.id,
           'type': type,
           'anonymous': anonymous,
           'amountTiyin': '$tiyin',

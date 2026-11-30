@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../core/api.dart';
@@ -104,7 +105,9 @@ class GivingOptionsPage extends ConsumerWidget {
                           ListTile(
                             title: Text(group['name'] as String),
                             subtitle: Text(
-                              (group['campaign'] as Json)['title'] as String,
+                              (group['campaign'] as Json?)?['title']
+                                      as String? ??
+                                  copy['giving_COMPANY'],
                             ),
                             onTap: () => context.push('/giving/${group['id']}'),
                           ),
@@ -157,7 +160,11 @@ class _GivingFormState extends ConsumerState<_GivingForm> {
         ),
         _GivingAction.create => (
           '/donation-groups',
-          {'name': value.text.trim(), 'kind': kind, 'campaignId': campaignId},
+          {
+            'name': value.text.trim(),
+            'kind': kind,
+            if (kind != 'COMPANY') 'campaignId': campaignId,
+          },
         ),
         _GivingAction.join => (
           '/donation-groups/join',
@@ -218,7 +225,7 @@ class _GivingFormState extends ConsumerState<_GivingForm> {
               DropdownButtonFormField<String>(
                 initialValue: kind,
                 items: [
-                  for (final item in ['FAMILY', 'TEAM'])
+                  for (final item in ['FAMILY', 'TEAM', 'COMPANY'])
                     DropdownMenuItem(
                       value: item,
                       child: Text(copy['giving_$item']),
@@ -228,34 +235,13 @@ class _GivingFormState extends ConsumerState<_GivingForm> {
                     ? null
                     : (item) => setState(() => kind = item ?? 'FAMILY'),
               ),
-              ref
-                  .watch(
-                    feedProvider((category: '', region: '', urgent: false)),
-                  )
-                  .when(
-                    loading: () => const LinearProgressIndicator(),
-                    error: (_, _) => Text(copy['error']),
-                    data: (items) => DropdownButtonFormField<String>(
-                      isExpanded: true,
-                      initialValue: campaignId,
-                      decoration: InputDecoration(
-                        labelText: copy['givingCampaign'],
-                      ),
-                      items: [
-                        for (final item in items)
-                          DropdownMenuItem(
-                            value: item['id'] as String,
-                            child: Text(
-                              item['title'] as String,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                      ],
-                      onChanged: busy
-                          ? null
-                          : (item) => setState(() => campaignId = item),
-                    ),
-                  ),
+              if (kind != 'COMPANY')
+                _GivingCampaignPicker(
+                  value: campaignId,
+                  onChanged: busy
+                      ? null
+                      : (item) => setState(() => campaignId = item),
+                ),
             ],
             if (failed) Text(copy['error']),
           ],
@@ -264,7 +250,10 @@ class _GivingFormState extends ConsumerState<_GivingForm> {
       actions: [
         FilledButton(
           onPressed:
-              busy || (action == _GivingAction.create && campaignId == null)
+              busy ||
+                  (action == _GivingAction.create &&
+                      kind != 'COMPANY' &&
+                      campaignId == null)
               ? null
               : submit,
           child: Text(copy[key]),
@@ -284,6 +273,9 @@ class GivingGroupPage extends ConsumerStatefulWidget {
 
 class _GivingGroupPageState extends ConsumerState<GivingGroupPage> {
   late final AppLifecycleListener _lifecycle;
+  String? companyCampaignId;
+  int? reportYear;
+  bool downloading = false;
   String get id => widget.id;
 
   @override
@@ -298,6 +290,47 @@ class _GivingGroupPageState extends ConsumerState<GivingGroupPage> {
   void dispose() {
     _lifecycle.dispose();
     super.dispose();
+  }
+
+  Future<void> donate(String campaignId) async {
+    await context.push('/campaign/$campaignId/donate?group=$id');
+    if (mounted) ref.invalidate(givingGroup(id));
+  }
+
+  Future<void> shareReport(int year, BuildContext button) async {
+    if (downloading) return;
+    setState(() => downloading = true);
+    final copy = Copy.of(context);
+    try {
+      final data = await ref
+          .read(apiProvider)
+          .privateDownload(
+            '/donation-groups/$id/annual-report/$year',
+            query: {'locale': copy.tag},
+          );
+      if (!mounted || !button.mounted || !ref.read(signedIn)) return;
+      final box = button.findRenderObject()! as RenderBox;
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [
+            XFile.fromData(
+              Uint8List.fromList(data),
+              mimeType: 'application/pdf',
+            ),
+          ],
+          fileNameOverrides: ['ehson-$year.pdf'],
+          sharePositionOrigin: box.localToGlobal(Offset.zero) & box.size,
+        ),
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(copy['error'])));
+      }
+    } finally {
+      if (mounted) setState(() => downloading = false);
+    }
   }
 
   @override
@@ -320,7 +353,15 @@ class _GivingGroupPageState extends ConsumerState<GivingGroupPage> {
                   error: (_, _) => Center(child: Text(copy['error'])),
                   data: (group) {
                     final invite = group['inviteCode'] as String?;
-                    final campaign = group['campaign'] as Json;
+                    final campaign = group['campaign'] as Json?;
+                    final company = group['kind'] == 'COMPANY';
+                    final currentYear = tz.TZDateTime.now(uzbekistan).year;
+                    final created = DateTime.tryParse(
+                      group['createdAt'] as String? ?? '',
+                    );
+                    final firstYear = created == null
+                        ? currentYear
+                        : tz.TZDateTime.from(created, uzbekistan).year;
                     return ListView(
                       padding: const EdgeInsets.all(16),
                       children: [
@@ -328,7 +369,11 @@ class _GivingGroupPageState extends ConsumerState<GivingGroupPage> {
                           group['name'] as String,
                           style: Theme.of(context).textTheme.headlineSmall,
                         ),
-                        Text(campaign['title'] as String),
+                        Text(
+                          company
+                              ? copy['giving_COMPANY']
+                              : campaign!['title'] as String,
+                        ),
                         Text(
                           '${copy['givingPaid']} · ${copy.money(group['paidTiyin'] as String)}',
                         ),
@@ -350,23 +395,100 @@ class _GivingGroupPageState extends ConsumerState<GivingGroupPage> {
                               }
                             },
                           ),
-                        if (campaign['state'] == 'COLLECTING')
+                        if (company) ...[
+                          _GivingCampaignPicker(
+                            value: companyCampaignId,
+                            onChanged: (item) =>
+                                setState(() => companyCampaignId = item),
+                          ),
+                          FilledButton(
+                            onPressed: companyCampaignId == null
+                                ? null
+                                : () => donate(companyCampaignId!),
+                            child: Text(copy['donate']),
+                          ),
+                          if (group['owned'] == true) ...[
+                            const Divider(),
+                            DropdownButtonFormField<int>(
+                              initialValue: reportYear ?? currentYear,
+                              decoration: InputDecoration(
+                                labelText: copy['givingReportYear'],
+                              ),
+                              items: [
+                                for (
+                                  var year = currentYear;
+                                  year >= firstYear || year == currentYear;
+                                  year--
+                                )
+                                  DropdownMenuItem(
+                                    value: year,
+                                    child: Text('$year'),
+                                  ),
+                              ],
+                              onChanged: downloading
+                                  ? null
+                                  : (year) => setState(() => reportYear = year),
+                            ),
+                            Builder(
+                              builder: (button) => OutlinedButton.icon(
+                                icon: const Icon(Icons.picture_as_pdf_outlined),
+                                onPressed: downloading
+                                    ? null
+                                    : () => shareReport(
+                                        reportYear ?? currentYear,
+                                        button,
+                                      ),
+                                label: Text(copy['givingAnnualReport']),
+                              ),
+                            ),
+                          ],
+                        ] else if (campaign?['state'] == 'COLLECTING')
                           FilledButton(
                             child: Text(copy['donate']),
-                            onPressed: () async {
-                              await context.push(
-                                '/campaign/${group['campaignId']}/donate?group=$id',
-                              );
-                              if (context.mounted) {
-                                ref.invalidate(givingGroup(id));
-                              }
-                            },
+                            onPressed: () =>
+                                donate(group['campaignId'] as String),
                           ),
                       ],
                     );
                   },
                 ),
     );
+  }
+}
+
+class _GivingCampaignPicker extends ConsumerWidget {
+  const _GivingCampaignPicker({required this.value, required this.onChanged});
+
+  final String? value;
+  final ValueChanged<String?>? onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final copy = Copy.of(context);
+    return ref
+        .watch(feedProvider((category: '', region: '', urgent: false)))
+        .when(
+          loading: () => const LinearProgressIndicator(),
+          error: (_, _) => Text(copy['error']),
+          data: (items) => DropdownButtonFormField<String>(
+            isExpanded: true,
+            initialValue: items.any((item) => item['id'] == value)
+                ? value
+                : null,
+            decoration: InputDecoration(labelText: copy['givingCampaign']),
+            items: [
+              for (final item in items)
+                DropdownMenuItem(
+                  value: item['id'] as String,
+                  child: Text(
+                    item['title'] as String,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+            ],
+            onChanged: onChanged,
+          ),
+        );
   }
 }
 
