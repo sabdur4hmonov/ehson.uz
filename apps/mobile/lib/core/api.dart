@@ -88,6 +88,10 @@ class Api {
     return (await dio.get<T>(path, options: options)).data as T;
   });
 
+  Future<void> privateDelete(String path) => _withSession((options) async {
+    await dio.delete<void>(path, options: options);
+  });
+
   Future<List<int>> privateDownload(
     String path, {
     Map<String, String>? query,

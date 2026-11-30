@@ -16,6 +16,9 @@ import 'package:mobile/core/store.dart';
 import 'package:mobile/features/dhikr/dhikr.dart';
 import 'package:mobile/features/prayer/prayer_config.dart';
 import 'package:mobile/features/prayer/prayer_page.dart';
+import 'package:mobile/features/settings/settings_page.dart';
+import 'package:mobile/features/sos/sos_data.dart';
+import 'package:mobile/features/sos/sos_page.dart';
 import 'package:timezone/data/latest.dart' as tz;
 
 class _FixtureCopy extends LocalizationsDelegate<Copy> {
@@ -64,10 +67,16 @@ void main() {
     fixture = _FixtureBox();
   });
 
-  Widget view(Widget widget, {Api? api}) => ProviderScope(
+  Widget view(Widget widget, {Api? api, SosWorkspace? sos}) => ProviderScope(
     overrides: [
       settings.overrideWithValue(fixture),
       if (api != null) apiProvider.overrideWithValue(api),
+      if (sos != null) ...[
+        signedIn.overrideWith((ref) => true),
+        sosPilot.overrideWith((ref) async => true),
+        sosWorkspace.overrideWith((ref) async => sos),
+        sosUpdates.overrideWith((ref) => const Stream.empty()),
+      ],
     ],
     child: MaterialApp(
       localizationsDelegates: [
@@ -308,6 +317,44 @@ void main() {
     expect(find.text('Fixture Hashar'), findsOneWidget);
     expect(find.text('${copy['hasharAvailable']} · 8'), findsOneWidget);
     expect(find.text(copy['hasharMap']), findsOneWidget);
+  });
+
+  testWidgets('SOS stays closed in the default build', (tester) async {
+    await tester.pumpWidget(view(const SosPage()));
+    await tester.pumpAndSettle();
+    expect(find.text(copy['sosUnavailable']), findsOneWidget);
+    expect(find.text('103'), findsNothing);
+  });
+
+  testWidgets('SOS keeps medical sending disabled before opening the dialer', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      view(
+        const SosPage(),
+        sos: (
+          active: null,
+          inbox: [],
+          contacts: [
+            for (final id in ['a', 'b', 'c']) {'contactId': id, 'alias': id},
+          ],
+          trustedBy: [],
+          canVolunteer: false,
+          availableUntil: null,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('103'), findsOneWidget);
+    final send = find.widgetWithText(FilledButton, copy['sosSend']);
+    expect(tester.widget<FilledButton>(send).onPressed, isNull);
+    await tester.tap(find.byType(DropdownButton<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(copy['sosDANGER']).last);
+    await tester.pumpAndSettle();
+    expect(find.text(copy['sosDangerOnly']), findsOneWidget);
+    expect(find.text(copy['sosWomenOnly']), findsNothing);
+    expect(tester.widget<FilledButton>(send).onPressed, isNotNull);
   });
 
   testWidgets('a tapped focus reminder records a private manual confirmation', (

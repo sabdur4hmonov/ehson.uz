@@ -203,6 +203,8 @@ G'oya: ko'chada yordam kerak bo'lsa — tugma bosiladi, yaqin atrofdagi ehson.uz
 
 **Ko'ngilli bo'lish:** alohida ro'yxatdan o'tish, MyID, reyting, ixtiyoriy birinchi tibbiy yordam kursi sertifikati.
 
+Sinov bitta sozlangan hududda ishga tushadi. Ko‘ngilli yaqin so‘rovlarni bir soat olish uchun joylashuvini bir marta ulashadi. Aniq koordinata so‘rov tugaganda tozalanadi. Ochiq ilovada WebSocket xabarlari keladi. Kiruvchi so‘rovlar qayta ulanganida ham ko‘rinadi. Ilova yopiq paytda push va SMS yuborish pilotga kiritilmagan.
+
 ### C2. Ko'ngillilar tizimi 🟡
 
 - Vazifalar: joyida tekshiruv, yetkazib berish, SOS, tadbirlar

@@ -16,6 +16,7 @@ import { OrphansModule } from './orphans';
 import { PayoutsModule } from './payouts';
 import { RamadanModule } from './ramadan';
 import { ReportsModule } from './reports';
+import { SosModule } from './sos';
 import { StorageModule } from './storage';
 import { TelegramModule } from './telegram';
 import { TransparencyModule } from './transparency';
@@ -41,6 +42,7 @@ import { ZakatModule } from './zakat';
     PayoutsModule,
     RamadanModule,
     ReportsModule,
+    SosModule,
     MosquesModule,
     OrphansModule,
     ZakatModule,

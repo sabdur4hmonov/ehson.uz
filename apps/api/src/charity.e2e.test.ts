@@ -1,17 +1,21 @@
 import { execFileSync } from 'node:child_process';
 import { createHmac, randomInt, randomUUID } from 'node:crypto';
+import { once } from 'node:events';
+import type { AddressInfo } from 'node:net';
 import type { INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import { DAY_MS, type Role } from '@ehson/shared';
 import { PDFDocument } from 'pdf-lib';
 import request from 'supertest';
+import { WebSocket } from 'ws';
 import { AppModule } from './app';
 import { CampaignService } from './campaigns';
 import { Clock, Database } from './core';
 import { DonationPlans } from './donation-plans';
 import { configure } from './main';
 import { Khatms } from './khatms';
+import { SosAlerts } from './sos-alerts';
 import { Storage } from './storage';
 
 const hasDatabase = Boolean(process.env.TEST_DATABASE_URL);
@@ -34,6 +38,10 @@ const fakeId = randomUUID();
     process.env.MOCK_PAYMENT_SECRET = testSecret;
     process.env.TELEGRAM_BOT_TOKEN = telegramToken;
     process.env.TELEGRAM_INTERNAL_SECRET = testSecret;
+    process.env.SOS_ENABLED = 'true';
+    process.env.SOS_PILOT_LAT = '41.3';
+    process.env.SOS_PILOT_LNG = '69.2';
+    process.env.SOS_PILOT_RADIUS_METERS = '10000';
     execFileSync(
       process.execPath,
       [require.resolve('prisma/build/index.js'), 'migrate', 'deploy'],
@@ -55,6 +63,7 @@ const fakeId = randomUUID();
     });
     jest.spyOn(app.get(Storage), 'check').mockResolvedValue(undefined);
     jest.spyOn(app.get(Storage), 'get').mockResolvedValue('http://localhost/fixture-read');
+    jest.spyOn(app.get(Storage), 'delete').mockResolvedValue(undefined);
     configure(app);
     await app.init();
     db = app.get(Database);
@@ -129,6 +138,159 @@ const fakeId = randomUUID();
       header: 'Bearer ' + (await jwt.signAsync({ sub: id, kind: 'access' })),
     };
   }
+
+  it('limits SOS dispatch, precise location, photos, and abuse handling to authorized participants', async () => {
+    const owner = await auth(['DONOR']);
+    const contacts = await Promise.all(Array.from({ length: 3 }, () => auth(['DONOR'])));
+    const [trusted] = contacts;
+    const volunteer = await auth(['VOLUNTEER']);
+    const other = await auth(['VOLUNTEER']);
+    const distant = await auth(['VOLUNTEER']);
+    const admin = await auth(['ADMIN']);
+    const unverified = await auth(['DONOR']);
+    await db.user.update({
+      where: { id: unverified.id },
+      data: { myidVerified: false },
+    });
+    await db.volunteerProfile.createMany({
+      data: [volunteer, other, distant].map(({ id }) => ({
+        userId: id,
+        region: 'TOSHKENT',
+        status: 'ACTIVE',
+        skills: ['FIRST_AID'],
+      })),
+    });
+    await app.listen(0, '127.0.0.1');
+    const server = app.getHttpServer();
+    const api = request(server);
+    const point = { lat: 41.3011, lng: 69.2013 };
+    const create = (type: string, data: object = {}) =>
+      api.post('/sos/alerts').set('Authorization', owner.header)
+        .send({ ...point, type, womenOnly: false, ...data });
+    const inbox = (header: string) => api.get('/sos/inbox').set('Authorization', header);
+    const detail = (id: string, header: string) =>
+      api.get('/sos/alerts/' + id).set('Authorization', header);
+    const action = (id: string, path: string, header: string, data: object = {}) =>
+      api.post('/sos/alerts/' + id + '/' + path).set('Authorization', header).send(data);
+    const signedPhoto = (id: string, header: string) =>
+      api.get('/sos/alerts/' + id + '/photo').set('Authorization', header);
+
+    process.env.SOS_ENABLED = 'false';
+    try {
+      expect((await api.get('/sos/config').expect(200)).body).toEqual({ enabled: false });
+      await inbox(owner.header).expect(404);
+    } finally {
+      process.env.SOS_ENABLED = 'true';
+    }
+    expect((await api.get('/sos/config').expect(200)).body).toEqual({ enabled: true });
+    await api.get('/sos/inbox').expect(401);
+    await inbox(unverified.header).expect(403);
+    await create('MEDICAL').expect(409);
+    await create('STRANDED').expect(409);
+    await create('LOST', { lat: 43 }).expect(403);
+    for (const [index, contact] of contacts.entries()) {
+      const invitation = await api.post('/sos/contacts/invites')
+        .set('Authorization', owner.header).send({ alias: 'Fixture ' + index }).expect(201);
+      const code = invitation.body.code as string;
+      const confirm = (header: string) => api.post('/sos/contacts/confirm')
+        .set('Authorization', header).send({ code });
+      await confirm(owner.header).expect(409);
+      await confirm(contact.header).expect(201);
+      await confirm(other.header).expect(404);
+    }
+    const people = await api.get('/sos/contacts').set('Authorization', owner.header).expect(200);
+    expect(people.body.contacts).toHaveLength(3);
+    const related = await api.get('/sos/contacts').set('Authorization', trusted.header).expect(200);
+    expect(related.body.trustedBy).toEqual([{ ownerId: owner.id, name: 'Test' }]);
+
+    for (const candidate of [volunteer, other, distant])
+      await api.post('/sos/availability').set('Authorization', candidate.header)
+        .send(candidate === distant ? { lat: 41.35, lng: 69.2 } : point).expect(201);
+    await api.patch('/sos/volunteers/' + volunteer.id + '/women-eligibility')
+      .set('Authorization', volunteer.header).send({ eligible: true }).expect(403);
+    await api.patch('/sos/volunteers/' + volunteer.id + '/women-eligibility')
+      .set('Authorization', admin.header).send({ eligible: true }).expect(200);
+    await api.get('/sos/volunteers').set('Authorization', owner.header).expect(403);
+    const eligible = await api.get('/sos/volunteers').set('Authorization', admin.header).expect(200);
+    expect(eligible.body).toContainEqual(expect.objectContaining({ id: volunteer.id, womenEligible: true }));
+    const token = await api.post('/sos/realtime-ticket').set('Authorization', trusted.header).expect(201);
+    const socketUrl = 'ws://127.0.0.1:' + (server.address() as AddressInfo).port + '/sos/live';
+    const protocols = ['ehson-sos-v1', String(token.body.ticket)];
+    const client = new WebSocket(socketUrl, protocols, { handshakeTimeout: 3000 });
+    try {
+      const [ready] = await once(client, 'message', { signal: AbortSignal.timeout(5000) });
+      expect(JSON.parse(String(ready))).toEqual({ type: 'ready' });
+      const replay = new WebSocket(socketUrl, protocols, { handshakeTimeout: 3000 });
+      try {
+        await once(replay, 'error', { signal: AbortSignal.timeout(5000) });
+      } finally {
+        replay.terminate();
+      }
+      const signaled = once(client, 'message', { signal: AbortSignal.timeout(5000) });
+      const danger = String((await create('DANGER').expect(201)).body.id);
+      expect(JSON.parse(String((await signaled)[0])))
+        .toEqual({ type: 'sos-update', alertId: danger, incoming: true });
+      expect((await inbox(trusted.header).expect(200)).body)
+        .toEqual([expect.objectContaining({ kind: 'TRUSTED', alert: expect.objectContaining({ id: danger }) })]);
+      expect((await inbox(volunteer.header).expect(200)).body).toEqual([]);
+      await detail(danger, volunteer.header).expect(404);
+      const photo = { contentLength: 100, contentType: 'image/jpeg' };
+      await action(danger, 'photo', owner.header, photo).expect(404);
+      await action(danger, 'close', owner.header).expect(201);
+      const alert = String((await create('STRANDED', { womenOnly: true }).expect(201)).body.id);
+      await action(alert, 'photo', owner.header, photo).expect(201);
+      await action(alert, 'photo/confirm', owner.header).expect(201);
+      expect((await inbox(other.header).expect(200)).body).toEqual([]);
+      expect((await inbox(distant.header).expect(200)).body).toEqual([]);
+      expect((await inbox(volunteer.header).expect(200)).body).toHaveLength(1);
+      const offer = (await detail(alert, volunteer.header).expect(200)).body;
+      expect(offer).toMatchObject({ role: 'offer', photoAvailable: false, location: { accuracyMeters: 500 } });
+      expect(offer.location.lat).not.toBe(point.lat);
+      await signedPhoto(alert, volunteer.header).expect(404);
+      await action(alert, 'accept', other.header).expect(404);
+      await action(alert, 'accept', volunteer.header).expect(201);
+      expect((await detail(alert, volunteer.header).expect(200)).body).toMatchObject({
+        role: 'accepted',
+        photoAvailable: true,
+        location: { ...point, accuracyMeters: null },
+      });
+      expect((await detail(alert, trusted.header).expect(200)).body)
+        .toMatchObject({ role: 'trusted', photoAvailable: false, location: { accuracyMeters: 500 } });
+      await signedPhoto(alert, trusted.header).expect(404);
+      await signedPhoto(alert, owner.header).expect(404);
+      expect((await signedPhoto(alert, volunteer.header).expect(200)).headers['cache-control'])
+        .toBe('private, no-store');
+      const reported = await action(alert, 'abuse', volunteer.header, { reason: 'FALSE_ALERT' }).expect(201);
+      const queue = await api.get('/sos/abuse').set('Authorization', admin.header).expect(200);
+      const review = queue.body.find((item: { id: string }) => item.id === reported.body.id);
+      expect(review).toMatchObject({ canResolve: true, alert: { id: alert }, targetId: owner.id });
+      expect(review.alert).not.toHaveProperty('latitude');
+      const resolve = '/sos/abuse/' + String(reported.body.id);
+      await api.patch(resolve).set('Authorization', volunteer.header).send({ confirmed: true }).expect(403);
+      await api.patch(resolve).set('Authorization', admin.header).send({ confirmed: true }).expect(200);
+      expect(await db.sosAlert.findUnique({ where: { id: alert } }))
+        .toMatchObject({ state: 'CLOSED', latitude: null, longitude: null, photoReady: false });
+      expect(app.get(Storage).delete).toHaveBeenCalledWith(expect.stringMatching(/^sos-private\//));
+      await signedPhoto(alert, volunteer.header).expect(404);
+      await inbox(owner.header).expect(403);
+      const previous = clock;
+      try {
+        clock = new Date(+clock + 2 * 3_600_000);
+        await app.get(SosAlerts).maintain();
+        const cleared = await db.sosAlert.findUnique({ where: { id: alert } });
+        expect(cleared).toMatchObject({ photoKey: null });
+        expect(await db.sosAvailability.findUnique({ where: { volunteerId: volunteer.id } }))
+          .toMatchObject({ availableUntil: null });
+      } finally {
+        clock = previous;
+      }
+      await api.delete('/sos/contacts/trusted-by/' + owner.id).set('Authorization', trusted.header).expect(200);
+      const afterRevocation = await api.get('/sos/contacts').set('Authorization', trusted.header).expect(200);
+      expect(afterRevocation.body.trustedBy).toEqual([]);
+    } finally {
+      client.terminate();
+    }
+  }, 45_000);
 
   it('keeps child records private and processes sponsorships through fund staff', async () => {
     const admin = await auth(['ADMIN']);

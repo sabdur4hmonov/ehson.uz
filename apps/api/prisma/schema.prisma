@@ -126,6 +126,15 @@ model User {
   donationPlan DonationPlan?
   ownedDonationGroups DonationGroup[]
   donationGroupMemberships DonationGroupMember[]
+  sosInvites SosContactInvite[]
+  sosContacts SosTrustedContact[] @relation("SosContactOwner")
+  sosTrustedBy SosTrustedContact[] @relation("SosContactRecipient")
+  sosRequests SosAlert[] @relation("SosRequester")
+  sosAccepted SosAlert[] @relation("SosResponder")
+  sosNotices SosNotice[]
+  sosBan SosBan?
+  sosReportsFiled SosAbuseReport[] @relation("SosReporter")
+  sosReportsReceived SosAbuseReport[] @relation("SosReportTarget")
 }
 
 model Fund {
@@ -453,6 +462,7 @@ model VolunteerProfile {
   createdAt DateTime @default(now())
   fieldVisits FieldVisit[]
   hasharAttendance HasharAttendance[]
+  sosAvailability SosAvailability?
   @@index([status, region])
 }
 
@@ -521,6 +531,120 @@ model HasharAttendance {
   @@id([eventId, volunteerId])
   @@index([eventId, status])
   @@index([volunteerId, status])
+}
+
+enum SosType {
+  MEDICAL
+  STRANDED
+  LOST
+  DANGER
+}
+
+enum SosState {
+  OPEN
+  ACCEPTED
+  CLOSED
+}
+
+enum SosNoticeKind {
+  TRUSTED
+  VOLUNTEER
+}
+
+enum SosAbuseReason {
+  FALSE_ALERT
+  HARASSMENT
+  UNSAFE_RESPONSE
+}
+
+model SosContactInvite {
+  codeHash String @id
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  alias String
+  expiresAt DateTime
+  @@index([ownerId, expiresAt])
+  @@index([expiresAt])
+}
+
+model SosTrustedContact {
+  ownerId String
+  owner User @relation("SosContactOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  contactId String
+  contact User @relation("SosContactRecipient", fields: [contactId], references: [id], onDelete: Cascade)
+  alias String
+  createdAt DateTime @default(now())
+  @@id([ownerId, contactId])
+  @@index([contactId])
+}
+
+model SosAvailability {
+  volunteerId String @id
+  volunteer VolunteerProfile @relation(fields: [volunteerId], references: [userId], onDelete: Cascade)
+  location Unsupported("geography(Point,4326)")?
+  availableUntil DateTime?
+  womenEligible Boolean @default(false)
+  @@index([availableUntil])
+}
+
+model SosAlert {
+  id String @id @default(uuid())
+  requesterId String
+  requester User @relation("SosRequester", fields: [requesterId], references: [id])
+  acceptedById String?
+  acceptedBy User? @relation("SosResponder", fields: [acceptedById], references: [id])
+  type SosType
+  state SosState @default(OPEN)
+  latitude Float?
+  longitude Float?
+  womenOnly Boolean @default(false)
+  photoKey String? @unique
+  photoReady Boolean @default(false)
+  photoUploadExpiresAt DateTime?
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  closedAt DateTime?
+  trustedDispatchedAt DateTime?
+  volunteersDispatchedAt DateTime?
+  notices SosNotice[]
+  reports SosAbuseReport[]
+  @@index([state, expiresAt])
+  @@index([requesterId, createdAt])
+  @@index([acceptedById, state])
+}
+
+model SosNotice {
+  alertId String
+  alert SosAlert @relation(fields: [alertId], references: [id])
+  recipientId String
+  recipient User @relation(fields: [recipientId], references: [id])
+  kind SosNoticeKind
+  createdAt DateTime @default(now())
+  @@id([alertId, recipientId, kind])
+  @@index([recipientId, createdAt])
+}
+
+model SosAbuseReport {
+  id String @id @default(uuid())
+  alertId String
+  alert SosAlert @relation(fields: [alertId], references: [id])
+  reporterId String
+  reporter User @relation("SosReporter", fields: [reporterId], references: [id])
+  targetId String
+  target User @relation("SosReportTarget", fields: [targetId], references: [id])
+  reason SosAbuseReason
+  resolvedAt DateTime?
+  confirmed Boolean?
+  createdAt DateTime @default(now())
+  @@unique([alertId, reporterId, targetId])
+  @@index([resolvedAt, createdAt])
+}
+
+model SosBan {
+  userId String @id
+  user User @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  reportId String
 }
 
 model CommissionVote {

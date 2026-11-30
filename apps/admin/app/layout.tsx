@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { locales } from '@ehson/shared';
 import { adminLocale, languages, t } from '../lib/i18n';
 import { configureLanguage, logout } from './actions';
-import { session } from '../lib/api';
+import { api, maybe, session } from '../lib/api';
 import './styles.css';
 
 export const metadata = { title: 'ehson.uz' };
@@ -12,6 +12,9 @@ export default async function Layout({ children }: { children: ReactNode }) {
   const [locale, authenticated] = await Promise.all([adminLocale(), session()]);
   const text = t(locale);
   const admin = authenticated?.actor.roles.includes('ADMIN');
+  const sos = admin
+    ? await maybe(api<{ enabled: boolean }>('/sos/config'))
+    : null;
   return (
     <html lang={locale}>
       <body>
@@ -54,6 +57,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
                   <Link href="/payouts">{text('payouts')}</Link>
                   <Link href="/mosques">{text('mosques')}</Link>
                   <Link href="/hashar">{text('hashar')}</Link>
+                  {sos?.enabled && <Link href="/sos">{text('sos')}</Link>}
                   <Link href="/funds">{text('funds')}</Link>
                   <Link href="/payees">{text('payees')}</Link>
                   <Link href="/donations">{text('unallocated')}</Link>

@@ -6,6 +6,7 @@ import '../../core/api.dart';
 import '../../core/i18n.dart';
 import '../../core/store.dart';
 import '../prayer/prayer_page.dart';
+import '../sos/sos_data.dart';
 
 final signedIn = StateProvider<bool>((ref) => false);
 
@@ -62,6 +63,12 @@ class SettingsPage extends ConsumerWidget {
           title: Text(copy['hashar']),
           onTap: () => context.push('/hashar'),
         ),
+        if (sosPilotBuild && ref.watch(sosPilot).valueOrNull == true)
+          ListTile(
+            leading: const Icon(Icons.sos),
+            title: Text(copy['sos']),
+            onTap: () => context.push('/sos'),
+          ),
         ListTile(
           leading: const Icon(Icons.person_outline),
           title: Text(copy[authenticated ? 'signOut' : 'signIn']),

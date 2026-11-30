@@ -27,6 +27,9 @@ import 'features/qazo/qazo_page.dart';
 import 'features/qazo/worship_ledger.dart';
 import 'features/ramadan/ramadan_page.dart';
 import 'features/settings/settings_page.dart';
+import 'features/sos/sos_alert_page.dart';
+import 'features/sos/sos_data.dart';
+import 'features/sos/sos_page.dart';
 import 'features/sponsorship/sponsorship_page.dart';
 import 'features/volunteers/volunteer_page.dart';
 import 'features/zakat/zakat_page.dart';
@@ -56,6 +59,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/sponsorship', builder: (_, _) => const SponsorshipPage()),
       GoRoute(path: '/volunteers', builder: (_, _) => const VolunteerPage()),
       GoRoute(path: '/hashar', builder: (_, _) => const HasharPage()),
+      GoRoute(
+        path: '/sos',
+        builder: (_, _) => const SosPage(),
+        routes: [
+          GoRoute(
+            path: 'alerts/:id',
+            builder: (_, state) => SosAlertPage(state.pathParameters['id']!),
+          ),
+        ],
+      ),
       GoRoute(path: '/ramadan', builder: (_, _) => const RamadanPage()),
       GoRoute(path: '/qazo', builder: (_, _) => const QazoPage()),
       GoRoute(
@@ -173,6 +186,7 @@ class _ReminderLifecycleState extends ConsumerState<ReminderLifecycle>
     with WidgetsBindingObserver {
   String? previousLocale;
   String? lastFocusPrompt;
+  String? lastSosNotice;
   bool resyncing = false;
 
   @override
@@ -356,6 +370,33 @@ class _ReminderLifecycleState extends ConsumerState<ReminderLifecycle>
     ref.listen(focusPauseUntil, (_, _) => _publishFocus(Copy.of(context)));
     ref.listen(focusBlockedPackages, (_, _) => _publishFocus(Copy.of(context)));
     ref.listen(worshipLog, (_, _) => _publishFocus(Copy.of(context)));
+    if (sosPilotBuild &&
+        ref.watch(signedIn) &&
+        ref.watch(sosPilot).valueOrNull == true) {
+      ref.listen(sosUpdates, (_, value) {
+        final event = value.valueOrNull;
+        if (event == null ||
+            !event.incoming ||
+            lastSosNotice == event.id ||
+            WidgetsBinding.instance.lifecycleState !=
+                AppLifecycleState.resumed) {
+          return;
+        }
+        lastSosNotice = event.id;
+        final copy = Copy.of(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(copy['sosNewNotice']),
+            action: SnackBarAction(
+              label: copy['sosInbox'],
+              onPressed: () {
+                if (ref.read(signedIn)) ref.read(routerProvider).push('/sos');
+              },
+            ),
+          ),
+        );
+      });
+    }
     return widget.child;
   }
 }

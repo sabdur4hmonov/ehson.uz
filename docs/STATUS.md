@@ -16,6 +16,7 @@
 | M10 | MyID bilan ko‘ngilli profili, mobil hisobotlar, GPS va server vaqti, to‘rtinchi bosqichga administrator tasdig‘i, xizmat daqiqalari va reyting. Hashar ro‘yxati va xaritasi, moderatsiya hamda shaxsiy PDF sertifikat. |
 | M11 | Ramazon, fitr miqdori sozlamasi, qazo va namoz ketma-ketligi, Android bosh ekrani vidjeti, oylik sinov sadaqasi hamda oila va jamoa ehsonlari. |
 | M12 | Ixtiyoriy namoz intizomi, qo‘lda tasdiqlash, mahalliy tanaffus, Android sinov buildidagi to‘liq ekran va ilova cheklovi, qurilmadagi rakat sanog‘i. iOS Screen Time huquqi kutilmoqda. |
+| M13 | Bayroq ortidagi SOS sinovi, PostGIS radiusi, MyID va ishonchli kontaktlar, WebSocket va kiruvchi xabarlar, yopiq joylashuv hamda rasmlar, shikoyat bo‘yicha admin moderatsiyasi. |
 
 ## Tekshiruv holati
 
@@ -23,16 +24,17 @@
 - PostGIS migratsiyalari va seed mahalliy bazada bajarildi. Redis va S3 xizmati ishga tushdi. `bucket-init` ikkala bucketni va ularning ruxsatlarini sozladi.
 - TypeScript lint va ishlab chiqarish buildi o‘tdi. Umumiy domenning 9 ta testi hamda alohida PostGIS bazasidagi API e2e sinovi o‘tdi.
 - `pnpm dev` bilan Swagger, kampaniya lentasi, masjid qidiruvi, ommaviy bosh sahifa va admin kirishi tekshirildi. Sinov administratori OTP orqali panelni ochdi. Sinov arizachisi yopiq S3 bucketiga imzolangan URL orqali namuna hujjatini yukladi va arizani yubordi.
-- `flutter analyze` xatosiz yakunlandi va Flutter’ning 22 ta testi o‘tdi. Namoz eslatmasini bosganda mahalliy tasdiq yozilishi, pauza chegaralari va rakat hisobining sinov holatlari tekshirildi.
+- `flutter analyze` xatosiz yakunlandi va Flutter’ning 24 ta testi o‘tdi. Namoz eslatmasini bosganda mahalliy tasdiq yozilishi, pauza chegaralari va rakat hisobining sinov holatlari tekshirildi.
 - Android vidjeti resurslari AAPT2 bilan birlashtirildi va Kotlin kodlari Android SDK hamda Flutter embedding sinflari bilan kompilyatsiya qilindi. Vidjetni qurilmada ko‘rish sinovi ochiq.
 - Android sinov manifesti va Accessibility resurslari AAPT2’dan o‘tdi. Kotlin’dagi cheklov xizmati va Flutter kanali kompilyatsiya qilindi. Kamera, fon eslatmasi va cheklovni qurilmada tekshirish ochiq.
 - M9 migratsiyasi mahalliy va test PostGIS bazalarida qo‘llandi. E2E sinovlari yopiq hujjatlar auditi, parallel homiylik so‘rovlari, hisobotlarga kirish va universitet to‘loviga ikki administrator tasdig‘ini tekshirdi.
 - M10 migratsiyalari mahalliy va test PostGIS bazalariga qo‘llandi. Hashar sinovida bitta bo‘sh joyga parallel so‘rovlar, GPS masofasi, xizmat vaqti va sertifikatga kirish tekshirildi. Kirillcha PDF namunasining renderi ko‘rib chiqildi.
 - M11 e2e sinovida oylik ehsonning parallel ishga tushganda bir marta yozilishi, oy oxiridagi sana, reja bekor qilinishi, guruhga ruxsat hamda zakot jamining alohida saqlanishi tekshirildi.
+- M13 migratsiyasi mahalliy va test PostGIS bazalariga qo‘llandi. API sinovida MyID, hudud tashqarisidagi so‘rov, bir martalik WebSocket chiptasi, xavf xabarining auditoriyasi, masofa va ayol ko‘ngilli filtri, aniq koordinata va rasmga kirish, doimiy blok hamda o‘chirish tekshirildi. Ikki Flutter sinovi standart builddagi o‘chiq holat va tibbiy so‘rovning 103 qadamini tekshirdi.
 - M1–M8 asosiy o‘zgarishlari `d74d28a` commitida saqlandi va `origin/main` ga yuborildi.
 - `e20d307` GitHub’dan alohida katalogga klonlandi. Muzlatilgan lockfile bilan o‘rnatish, yangi PostGIS bazasida migratsiyalar va seed, `pnpm dev`, veb, admin, Swagger, masjid so‘rovi va botning mahalliy rejimi tekshirildi. Mavjud mahalliy Docker xizmatlari qayta ishlatildi.
-- Android SDK buyruq vositalari o‘rnatildi va emulyator yaratildi. Mavjud Android tasviri taxminan 7,2 GB disk joyi talab qildi. D diskida taxminan 3,8 GB bo‘sh edi va boshqa tasvirni C diskiga yuklash ham joy yetishmagani sababli tugamadi. Qurilmadagi sinov ochiq.
-- Android debug build uchun Gradle keshi loyiha diskiga yo‘naltirildi va Kotlin incremental kompilyatsiyasi o‘chirildi. Keyingi urinishda Gradle Android kutubxonalarini ochayotganda disk to‘ldi. APK va emulyator sinovi disk joyi yetarli bo‘lgach qayta bajariladi. [Kotlin hujjatlari](https://kotlinlang.org/docs/gradle-compilation-and-caches.html)
+- Disk joyi bo‘shatilgach Android emulyatori yuklandi. Loyiha diskidagi Gradle keshi bilan `flutter build apk --debug` yakunlandi va APK emulyatorga o‘rnatildi. Kotlin incremental kompilyatsiyasi kesh boshqa diskda bo‘lgan muhit uchun o‘chirilgan. [Kotlin hujjatlari](https://kotlinlang.org/docs/gradle-compilation-and-caches.html)
+- 16 KB x86_64 emulyatori debug builddagi mahalliy kutubxonalar uchun moslik rejimini talab qildi. Ilova shu rejimda ochildi. Relizdan oldin paketdagi kutubxonalar va 16 KB qurilmada ishga tushish alohida tekshiriladi. [Android 16 KB qo‘llanmasi](https://developer.android.com/guide/practices/page-sizes)
 
 ## Tumanlar qamrovi
 
@@ -81,3 +83,4 @@ Markazi yoki aniq joyi tasdiqlanishi kerak bo‘lgan tumanlar orasida quyidagila
 - Android cheklovi faqat foydalanuvchi tanlagan ilovalar uchun. Accessibility sahifa mazmunini olish huquqiga ega emas. Namoz oynasi 45 daqiqadan so‘ng yopiladi. «Hozir o‘tkazib yuborish» har doim mavjud va tizim sozlamalari cheklovga kirmaydi. Tanaffusda sabab qayd qilinmaydi.
 - Rakat sanog‘i Android’da foydalanuvchi kamerani yoqqach ML Kit orqali qurilmada ishlaydi. Kadrlar saqlanmaydi va tarmoq orqali yuborilmaydi. 0.11.0 versiyasi iOS’ning loyihadagi 15.0 chegarasini saqlash uchun tanlandi. Jismoniy Android qurilmasida aniqlik va bildirishnoma sinovi ochiq. [ML Kit](https://developers.google.com/ml-kit/vision/pose-detection) [Flutter plaginining 0.11.0 versiyasi](https://pub.dev/packages/google_mlkit_pose_detection/versions/0.11.0)
 - iOS’da eslatma va qo‘lda tasdiqlash ishlatiladi. Screen Time uchun Family Controls entitlementi, ruxsat oqimi va Managed Settings adapteri keyingi integratsiya. [Apple Family Controls](https://developer.apple.com/documentation/familycontrols)
+- SOS API va mobil buildda odatda o‘chiq. So‘rov ikki soat ochiq turadi, ko‘ngilli joylashuvi bir soat ishlatiladi. Vazifalar navbati koordinatalarni tozalaydi va yopiq rasmlarni o‘chirishni qayta urinadi. Tibbiy yordam tugmasi telefon ilovasini ochadi. Qo‘ng‘iroq tugaganini tizim tasdiqlay olmaydi. Shoshilinch xizmat raqamlari va mobil sinov sozlamalari README’da keltirilgan.

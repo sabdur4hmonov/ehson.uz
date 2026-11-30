@@ -125,6 +125,14 @@ Android sinov buildida foydalanuvchi tizimdan ruxsat bergach, fon uchun to‘liq
 
 Mobil «Ehson» bo‘limida oylik sinov sadaqasi sozlanadi yoki to‘xtatiladi. Har safar navbatdagi to‘lov paytida ustuvorligi eng yuqori bo‘lgan ochiq e’lon tanlanadi. Oila yoki jamoa guruhi bitta fond e’loniga bog‘lanadi. Ishtirokchilar taklif kodi bilan qo‘shiladi va guruh sahifasi tasdiqlangan jami hamda zakot miqdorini ko‘rsatadi.
 
+## SOS sinovi
+
+SOS odatda o‘chirilgan. Mahalliy sinov uchun API’da `SOS_ENABLED=true`, `SOS_PILOT_LAT`, `SOS_PILOT_LNG` va `SOS_PILOT_RADIUS_METERS` ni sozlang. Mobil ilovani `--dart-define=SOS_PILOT=true` bilan ishga tushiring. API, PostGIS, Redis va vazifalar navbati ishlayotganida MyID tasdiqlangan akkaunt «Yana» bo‘limidan SOS’ni ochishi mumkin.
+
+So‘rov avval taklif kodi orqali tasdiqlangan 3–5 yaqin kishiga yuboriladi. Xavf turida ilova faqat shu yaqinlarga xabar beradi, telefondagi 102 va 112 tugmalari raqam terish oynasini ochadi. Tibbiy turida avval 103 tugmasini bosing. Ochiq ilovada bildirishnoma WebSocket orqali keladi. Qayta ulanganida kiruvchi xabarlar serverdan olinadi. Ilova yopiq paytda alohida push yoki SMS xabari yuborilmaydi. [103](https://gov.uz/oz/advice/63/document/1090) · [102](https://my.gov.uz/uz/contact) · [112](https://gov.uz/oz/digital/news/view/12837)
+
+Administrator panelidagi «SOS sinovi» bo‘limi shikoyatlarni ko‘rib chiqish va ayollar so‘rovlari uchun tekshirilgan ko‘ngillilarni belgilashga xizmat qiladi.
+
 ## Tekshiruv
 
 ```powershell

@@ -82,10 +82,10 @@ flutter run --dart-define=API_URL=http://10.0.2.2:3001 --dart-define=MOCK_MYID=t
 
 ## 7. Backlog
 
-### M6 — finish (state: API/web/admin run locally, 22 Flutter tests, lockfiles exist)
+### M6 — finish (state: API/web/admin run locally, Android debug APK builds, lockfiles exist)
 - [x] Commit and push everything done so far (see blocker handling if git is denied).
 - [x] Clean-clone test: clone into a temp folder, follow README only, everything starts. Fix README gaps.
-- [ ] Mobile verification without emulator if disk is short: `flutter build apk --debug` succeeds; add integration-style widget tests for home, prayer, charity feed, zakat.
+- [x] Mobile verification: `flutter build apk --debug` succeeds; integration-style widget tests cover home, prayer, charity feed, zakat.
 - [x] District coverage: resolve the open districts listed in STATUS using open-licensed sources only; keep the "unverified" list for the rest.
 
 ### M7 — Telegram bot + Mini App (`apps/bot`, `apps/web/app/tg`)
@@ -121,7 +121,7 @@ flutter run --dart-define=API_URL=http://10.0.2.2:3001 --dart-define=MOCK_MYID=t
 - [x] Pause modes: illness, travel, private one-tap pause for women. Nothing is ever shared.
 
 ### M13 — SOS (pilot, feature flag off by default)
-- [ ] Per `docs/02-funksiyalar.md` C1: MyID-only; types tibbiy (103 first) / yo'lda qoldim / adashdim / xavf (102/112 + trusted contacts only, never civilians); trusted contacts first; verified volunteers only; approximate location until accepted; photo only to accepted volunteer, deleted on close; "women volunteers only"; abuse reports + permanent ban; WebSocket; PostGIS radius; location retention ≤30 days.
+- [x] Per `docs/02-funksiyalar.md` C1: MyID-only; types tibbiy (103 first) / yo'lda qoldim / adashdim / xavf (102/112 + trusted contacts only, never civilians); trusted contacts first; verified volunteers only; approximate location until accepted; photo only to accepted volunteer, deleted on close; "women volunteers only"; abuse reports + permanent ban; WebSocket; PostGIS radius; location retention ≤30 days.
 
 ### M14 — Qo'shimchalar
 - [ ] Kompaniyalar kabineti (team donations, yearly PDF report).

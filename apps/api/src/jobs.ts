@@ -10,6 +10,8 @@ import { CampaignService, CampaignsModule } from './campaigns';
 import { Database } from './core';
 import { DonationPlans, DonationPlansModule } from './donation-plans';
 import { Khatms, KhatmsModule } from './khatms';
+import { SosModule } from './sos';
+import { SosAlerts } from './sos-alerts';
 
 function redisOptions() {
   const url = new URL(process.env.REDIS_URL ?? 'redis://127.0.0.1:6380');
@@ -34,6 +36,7 @@ class CampaignJobs implements OnApplicationBootstrap, OnApplicationShutdown {
     private readonly campaigns: CampaignService,
     private readonly khatms: Khatms,
     private readonly plans: DonationPlans,
+    private readonly sos: SosAlerts,
   ) {}
 
   async onApplicationBootstrap() {
@@ -46,6 +49,7 @@ class CampaignJobs implements OnApplicationBootstrap, OnApplicationShutdown {
         switch (job.name) {
           case 'release-khatm-parts': return this.khatms.releaseOverdue();
           case 'monthly-donations': return this.plans.runDue();
+          case 'sos-maintenance': return this.sos.maintain();
           default: return this.run(job.name === 'priority');
         }
       },
@@ -86,6 +90,11 @@ class CampaignJobs implements OnApplicationBootstrap, OnApplicationShutdown {
       { every: 15 * 60_000 },
       { name: 'monthly-donations', opts },
     );
+    await this.queue.upsertJobScheduler(
+      'sos-maintenance',
+      { every: 60_000 },
+      { name: 'sos-maintenance', opts },
+    );
   }
 
   private async run(updatePriority: boolean) {
@@ -122,5 +131,5 @@ class CampaignJobs implements OnApplicationBootstrap, OnApplicationShutdown {
   }
 }
 
-@Module({ imports: [CampaignsModule, KhatmsModule, DonationPlansModule], providers: [CampaignJobs] })
+@Module({ imports: [CampaignsModule, KhatmsModule, DonationPlansModule, SosModule], providers: [CampaignJobs] })
 export class JobsModule {}
